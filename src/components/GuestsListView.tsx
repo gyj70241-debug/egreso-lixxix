@@ -378,21 +378,41 @@ export function GuestsListView({
                           {row.toldoName}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-semibold text-[#F4FBF7]">
+                      <td className="py-3 px-4 font-semibold text-[#F4FBF7] min-w-[260px]">
                         {bookings.length > 1 ? (
-                          <div className="space-y-0.5">
+                          <div className="space-y-1">
                             {bookings.map((b, idx) => (
-                              <div key={`${b.guestName}-${idx}`} className="text-xs sm:text-sm">
-                                <span>{b.guestName}</span>
-                                <span className="ml-1.5 font-mono tabular-nums text-xs font-bold gala-text-phosphor-green">
+                              <div
+                                key={`${b.guestName}-${idx}`}
+                                className="text-xs sm:text-sm leading-snug"
+                              >
+                                <span className="font-mono tabular-nums text-xs font-bold gala-text-phosphor-gold mr-1.5">
+                                  {idx + 1}.
+                                </span>
+                                <span className="break-words">{b.guestName}</span>
+                                <span className="ml-1.5 font-mono tabular-nums text-xs font-bold gala-text-phosphor-green whitespace-nowrap">
                                   ({b.guestsCount}{' '}
                                   {b.guestsCount === 1 ? 'silla' : 'sillas'})
                                 </span>
+                                {b.notes && (
+                                  <span className="block pl-5 text-[11px] font-normal text-[#B4CBC0] break-words">
+                                    {b.notes}
+                                  </span>
+                                )}
                               </div>
                             ))}
                           </div>
                         ) : (
-                          row.assignment.guestName
+                          <div>
+                            <div className="break-words leading-snug">
+                              {row.assignment.guestName}
+                            </div>
+                            {row.assignment.notes && (
+                              <div className="text-[11px] font-normal text-[#B4CBC0] break-words mt-0.5">
+                                {row.assignment.notes}
+                              </div>
+                            )}
+                          </div>
                         )}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">

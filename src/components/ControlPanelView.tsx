@@ -25,8 +25,8 @@ import {
   TAG_LABELS,
   TableSelection,
   formatRemainingSeats,
-  formatSharedOccupantsSummary,
   getRemainingSeats,
+  getTableBookings,
   getTableCapacity,
 } from '../types/seating';
 import { ToldoStats } from '../hooks/useSeatingStore';
@@ -157,6 +157,7 @@ export function ControlPanelView({
       tableLabel: string;
       capacity: number;
       guestName: string;
+      bookings: ReturnType<typeof getTableBookings>;
       guestsCount: number;
       remaining: number;
       tag: keyof typeof TAG_LABELS;
@@ -170,12 +171,15 @@ export function ControlPanelView({
       const entry = assignments[table.tableId];
       if (!entry) continue;
 
+      const bookings = getTableBookings(entry);
+
       if (q) {
         const hay = [
           table.sectionName,
           table.label,
           `mesa ${table.code}`,
           entry.guestName,
+          ...bookings.flatMap((b) => [b.guestName, TAG_LABELS[b.tag], b.notes]),
           TAG_LABELS[entry.tag],
           entry.notes,
         ]
@@ -192,7 +196,8 @@ export function ControlPanelView({
         tableNumber: table.tableNumber,
         tableLabel: table.label,
         capacity,
-        guestName: formatSharedOccupantsSummary(entry),
+        guestName: entry.guestName,
+        bookings,
         guestsCount: entry.guestsCount,
         remaining: getRemainingSeats(entry.guestsCount, capacity),
         tag: entry.tag,
@@ -680,8 +685,42 @@ export function ControlPanelView({
                           {row.toldoName}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-semibold text-[#F4FBF7] text-xs sm:text-sm">
-                        <div>{row.guestName}</div>
+                      <td className="py-3 px-4 font-semibold text-[#F4FBF7] text-xs sm:text-sm min-w-[260px]">
+                        {row.bookings.length > 1 ? (
+                          <div className="space-y-1">
+                            {row.bookings.map((b, idx) => (
+                              <div
+                                key={`${b.guestName}-${idx}`}
+                                className="leading-snug"
+                              >
+                                <span className="font-mono tabular-nums text-xs font-bold gala-text-phosphor-gold mr-1.5">
+                                  {idx + 1}.
+                                </span>
+                                <span className="break-words">{b.guestName}</span>
+                                <span className="ml-1.5 font-mono tabular-nums text-xs font-bold gala-text-phosphor-green whitespace-nowrap">
+                                  ({b.guestsCount}{' '}
+                                  {b.guestsCount === 1 ? 'silla' : 'sillas'})
+                                </span>
+                                {b.notes && (
+                                  <span className="block pl-5 text-[11px] font-normal text-[#B4CBC0] break-words">
+                                    {b.notes}
+                                  </span>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div>
+                            <div className="break-words leading-snug">
+                              {row.guestName}
+                            </div>
+                            {row.notes && (
+                              <div className="text-[11px] font-normal text-[#B4CBC0] break-words mt-0.5">
+                                {row.notes}
+                              </div>
+                            )}
+                          </div>
+                        )}
                         {isMoving && (
                           <div className="mt-2.5 p-3 gala-subpanel-relief rounded-xl flex flex-wrap items-center gap-2">
                             <span className="text-xs font-bold text-[#4BF4FF]">
@@ -693,17 +732,22 @@ export function ControlPanelView({
                               onChange={(e) =>
                                 setMoveTargetTableId(e.target.value)
                               }
-                              className="gala-input-relief px-2 py-1 text-xs font-mono tabular-nums rounded-md"
+                              className="gala-input-relief px-2 py-1 text-xs font-mono tabular-nums rounded-md max-w-full"
                             >
                               {SALON_TABLES.map((t) => {
                                 const occ = assignments[t.tableId];
+                                const occBookings = occ ? getTableBookings(occ) : [];
                                 return (
                                   <option key={t.tableId} value={t.tableId}>
                                     {t.label}{' '}
                                     {t.tableId === row.tableId
                                       ? '(actual)'
                                       : occ
-                                        ? `(Intercambiar: ${occ.guestName.slice(0, 18)})`
+                                        ? `(Intercambiar: ${
+                                            occBookings.length > 1
+                                              ? `${occBookings[0].guestName} +${occBookings.length - 1} más`
+                                              : occ.guestName
+                                          })`
                                         : '(Libre)'}
                                   </option>
                                 );

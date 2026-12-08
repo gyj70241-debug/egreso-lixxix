@@ -305,9 +305,23 @@ export function CroquisPrintReport({
                               {table.label}
                             </span>
                             {entry ? (
-                              <span className="font-semibold text-[#1F2421] break-words leading-snug">
-                                {formatSharedOccupantsSummary(entry)}
-                              </span>
+                              <div className="font-semibold text-[#1F2421] break-words leading-snug space-y-0.5">
+                                {getTableBookings(entry).length > 1 ? (
+                                  getTableBookings(entry).map((b, idx) => (
+                                    <div key={`${b.guestName}-${idx}`}>
+                                      <span className="font-mono text-[#0F6B4E] mr-1">
+                                        {idx + 1}.
+                                      </span>
+                                      <span>{b.guestName}</span>{' '}
+                                      <span className="font-mono text-[9px] text-[#5C635E]">
+                                        ({b.guestsCount} {b.guestsCount === 1 ? 'silla' : 'sillas'})
+                                      </span>
+                                    </div>
+                                  ))
+                                ) : (
+                                  <span>{formatSharedOccupantsSummary(entry)}</span>
+                                )}
+                              </div>
                             ) : (
                               <span className="italic text-[#8A908C]">
                                 Disponible

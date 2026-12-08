@@ -67,8 +67,9 @@ export const DEFAULT_SEATS_PER_TABLE = SEATS_PER_TABLE;
 export const MIN_SEATS_PER_TABLE = 1;
 export const MAX_SEATS_PER_TABLE = 20;
 export const MAX_GUEST_NAME_LENGTH = 140;
-export const MAX_COMBINED_GUEST_NAME_LENGTH = 800;
+export const MAX_COMBINED_GUEST_NAME_LENGTH = 2400;
 export const MAX_NOTES_LENGTH = 400;
+export const MAX_COMBINED_NOTES_LENGTH = 2400;
 export const MAX_EVENT_NOTICE_LENGTH = 180;
 
 export const SALON_TABLES: SalonTableDefinition[] = [
@@ -244,7 +245,7 @@ export function summarizeBookings(
           .filter((b) => b.notes.length > 0)
           .map((b) => `${b.guestName}: ${b.notes}`)
           .join(' | ')
-  ).slice(0, MAX_NOTES_LENGTH);
+  ).slice(0, MAX_COMBINED_NOTES_LENGTH);
 
   return {
     guestName: combinedName,

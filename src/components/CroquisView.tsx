@@ -1110,83 +1110,101 @@ export function CroquisView({
               })}
 
             {/* Dynamic Floating Tooltip anchored near hovered table */}
-            {filter !== 'limpio' && hoveredMarker && (
-              <div
-                style={{
-                  left: `${Math.min(82, Math.max(18, hoveredMarker.xPct))}%`,
-                  top:
-                    hoveredMarker.yPct < 26
-                      ? `${hoveredMarker.yPct + 7.5}%`
-                      : `${hoveredMarker.yPct - 7.5}%`,
-                }}
-                className={`pointer-events-none absolute -translate-x-1/2 z-40 w-64 sm:w-72 gala-panel-relief text-[#F2FBF6] rounded-xl px-3.5 py-2.5 ${
-                  hoveredMarker.yPct < 26 ? 'translate-y-0' : '-translate-y-full'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums gala-text-phosphor-gold">
-                  <span>
-                    {hoveredMarker.label} · {hoveredMarker.toldoName}
-                  </span>
-                  <span className="text-[#4BF4FF]">
-                    {hoveredMarker.shape === 'round'
-                      ? 'Redonda'
-                      : hoveredMarker.shape === 'testera'
-                        ? 'Testera'
-                        : 'Rectangular'}
-                  </span>
-                </div>
-                {hoveredAssignment ? (
-                  <>
-                    {getTableBookings(hoveredAssignment).length > 1 ? (
-                      <div className="mt-1.5 space-y-0.5 max-h-32 overflow-hidden">
-                        {getTableBookings(hoveredAssignment)
-                          .slice(0, 6)
-                          .map((b, idx) => (
-                            <div
-                              key={`${b.guestName}-${idx}`}
-                              className="flex items-center justify-between gap-2 text-[11px]"
-                            >
-                              <span className="font-semibold text-white truncate">
-                                {b.guestName}
-                              </span>
-                              <span className="font-mono tabular-nums font-bold gala-text-phosphor-green shrink-0">
-                                {b.guestsCount} s.
-                              </span>
-                            </div>
-                          ))}
-                        {getTableBookings(hoveredAssignment).length > 6 && (
-                          <div className="text-[10px] gala-text-phosphor-gold">
-                            +{getTableBookings(hoveredAssignment).length - 6}{' '}
-                            invitados más (clic para ver todo)
+            {filter !== 'limpio' &&
+              hoveredMarker &&
+              (() => {
+                const hoveredBookings = hoveredAssignment
+                  ? getTableBookings(hoveredAssignment)
+                  : [];
+                const isTallTooltip = hoveredBookings.length > 5;
+                const openDownward = hoveredMarker.yPct < 38;
+                const anchorLeftPct =
+                  hoveredMarker.xPct < 22
+                    ? Math.max(26, hoveredMarker.xPct + 16)
+                    : Math.min(76, Math.max(24, hoveredMarker.xPct));
+
+                const tooltipPosStyle = isTallTooltip
+                  ? hoveredMarker.yPct > 65
+                    ? { left: `${anchorLeftPct}%`, bottom: '4%' }
+                    : { left: `${anchorLeftPct}%`, top: '4%' }
+                  : {
+                      left: `${anchorLeftPct}%`,
+                      top: openDownward
+                        ? `${hoveredMarker.yPct + 7}%`
+                        : `${hoveredMarker.yPct - 7}%`,
+                    };
+
+                const verticalTranslate = isTallTooltip
+                  ? 'translate-y-0'
+                  : openDownward
+                    ? 'translate-y-0'
+                    : '-translate-y-full';
+
+                return (
+                  <div
+                    style={tooltipPosStyle}
+                    className={`pointer-events-none absolute -translate-x-1/2 z-40 w-80 sm:w-[440px] max-w-[92vw] gala-panel-relief text-[#F2FBF6] rounded-xl px-3.5 py-2.5 ${verticalTranslate}`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums gala-text-phosphor-gold">
+                      <span>
+                        {hoveredMarker.label} · {hoveredMarker.toldoName}
+                      </span>
+                      <span className="text-[#4BF4FF]">
+                        {hoveredMarker.shape === 'round'
+                          ? 'Redonda'
+                          : hoveredMarker.shape === 'testera'
+                            ? 'Testera'
+                            : 'Rectangular'}
+                      </span>
+                    </div>
+                    {hoveredAssignment ? (
+                      <>
+                        {hoveredBookings.length > 1 ? (
+                          <div className="mt-1.5 space-y-1">
+                            {hoveredBookings.map((b, idx) => (
+                              <div
+                                key={`${b.guestName}-${idx}`}
+                                className="flex items-baseline justify-between gap-2 text-[11px] leading-snug"
+                              >
+                                <span className="font-semibold text-white whitespace-normal break-words">
+                                  <span className="font-mono gala-text-phosphor-gold mr-1">
+                                    {idx + 1}.
+                                  </span>
+                                  {b.guestName}
+                                </span>
+                                <span className="font-mono tabular-nums font-bold gala-text-phosphor-green shrink-0 whitespace-nowrap">
+                                  {b.guestsCount} s.
+                                </span>
+                              </div>
+                            ))}
                           </div>
+                        ) : (
+                          <p className="mt-1 text-xs font-bold text-white whitespace-normal break-words leading-snug">
+                            {hoveredAssignment.guestName}
+                          </p>
                         )}
-                      </div>
+                        <p className="mt-1.5 text-[11px] font-mono tabular-nums font-bold gala-text-phosphor-green">
+                          {hoveredAssignment.guestsCount}/
+                          {hoveredMarker.capacity} sillas ocup. ·{' '}
+                          <span className="gala-text-phosphor-gold">
+                            {formatRemainingSeats(
+                              getRemainingSeats(
+                                hoveredAssignment.guestsCount,
+                                hoveredMarker.capacity
+                              )
+                            )}
+                          </span>
+                        </p>
+                      </>
                     ) : (
-                      <p className="mt-1 text-xs font-bold text-white truncate">
-                        {hoveredAssignment.guestName}
+                      <p className="mt-1 text-xs text-[#D4E8DD]">
+                        Disponible ({hoveredMarker.capacity} sillas libres) ·
+                        Haz clic para reservar
                       </p>
                     )}
-                    <p className="mt-1.5 text-[11px] font-mono tabular-nums font-bold gala-text-phosphor-green">
-                      {hoveredAssignment.guestsCount}/{hoveredMarker.capacity}{' '}
-                      sillas ocup. ·{' '}
-                      <span className="gala-text-phosphor-gold">
-                        {formatRemainingSeats(
-                          getRemainingSeats(
-                            hoveredAssignment.guestsCount,
-                            hoveredMarker.capacity
-                          )
-                        )}
-                      </span>
-                    </p>
-                  </>
-                ) : (
-                  <p className="mt-1 text-xs text-[#D4E8DD]">
-                    Disponible ({hoveredMarker.capacity} sillas libres) · Haz
-                    clic para reservar
-                  </p>
-                )}
-              </div>
-            )}
+                  </div>
+                );
+              })()}
           </div>
         </div>
       </div>
@@ -1479,7 +1497,7 @@ export function CroquisView({
               </span>
               {hoveredAssignment ? (
                 <>
-                  <span className="font-bold text-white truncate max-w-[46vw]">
+                  <span className="font-bold text-white whitespace-normal break-words leading-snug">
                     {formatSharedOccupantsSummary(hoveredAssignment)}
                   </span>
                   <span aria-hidden="true" className="text-[#4BF4FF]">
@@ -1550,7 +1568,7 @@ export function CroquisView({
                     <span aria-hidden="true" className="text-[#4BF4FF]">
                       ·
                     </span>
-                    <span className="font-mono tabular-nums font-bold gala-text-phosphor-gold truncate max-w-[46vw]">
+                    <span className="font-mono tabular-nums font-bold gala-text-phosphor-gold whitespace-normal break-words leading-snug">
                       {hoveredMarker.label}:{' '}
                       {hoveredAssignment
                         ? `${formatSharedOccupantsSummary(hoveredAssignment)} (${hoveredAssignment.guestsCount}/${hoveredMarker.capacity})`
