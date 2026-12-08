@@ -8,11 +8,11 @@ import {
   MAX_COMBINED_GUEST_NAME_LENGTH,
   MAX_GUEST_NAME_LENGTH,
   MAX_NOTES_LENGTH,
+  MAX_SEATS_PER_TABLE,
   MIN_SEATS_PER_TABLE,
+  SALON_TABLE_MAP,
   SALON_TABLES,
   SEATING_TOLDOS,
-  TOTAL_CAPACITY,
-  TOTAL_TABLES,
   TableAssignment,
   TableBooking,
   TableTag,
@@ -29,7 +29,7 @@ import {
   toReservationUpper,
 } from '../types/seating';
 
-export const SEATING_STORE_VERSION = 2;
+export const SEATING_STORE_VERSION = 8;
 const STORAGE_KEY = 'plano_gala_salon_dorado_v2';
 const VALID_TAGS: TableTag[] = ['estandar', 'vip', 'familia', 'honor'];
 
@@ -139,13 +139,38 @@ function parseDocToAssignment(
   };
 }
 
-function sanitizeAssignmentsMap(raw: unknown): AssignmentsMap {
+function sanitizeTableCapacities(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object') return {};
+  const result: Record<string, number> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!VALID_TABLE_ID_REGEX.test(key)) continue;
+    const num = Number(value);
+    if (!Number.isFinite(num)) continue;
+    const clamped = Math.min(
+      MAX_SEATS_PER_TABLE,
+      Math.max(MIN_SEATS_PER_TABLE, Math.round(num))
+    );
+    const baseCap = SALON_TABLE_MAP[key]?.capacity;
+    if (baseCap !== undefined && clamped !== baseCap) {
+      result[key] = clamped;
+    }
+  }
+  return result;
+}
+
+function sanitizeAssignmentsMap(
+  raw: unknown,
+  customCapacities?: Record<string, number>
+): AssignmentsMap {
   if (!raw || typeof raw !== 'object') return {};
   const result: AssignmentsMap = {};
 
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     if (!VALID_TABLE_ID_REGEX.test(key)) continue;
-    const cap = getTableCapacity(key);
+    const cap = Math.max(
+      getTableCapacity(key, customCapacities),
+      MAX_SEATS_PER_TABLE
+    );
 
     if (typeof value === 'string' && value.trim()) {
       const booking: TableBooking = {
@@ -181,6 +206,7 @@ function sanitizeAssignmentsMap(raw: unknown): AssignmentsMap {
 
 interface SeatingState {
   assignments: AssignmentsMap;
+  tableCapacities: Record<string, number>;
   seedVersion: number;
   toast: ToastMessage | null;
   undoEntries: UndoEntry[] | null;
@@ -188,6 +214,7 @@ interface SeatingState {
   dismissToast: () => void;
   setUndoEntries: (entries: UndoEntry[] | null) => void;
   setAssignments: (next: AssignmentsMap) => void;
+  setTableCapacities: (next: Record<string, number>) => void;
 }
 
 let toastTimeoutId: number | null = null;
@@ -196,6 +223,7 @@ export const useSeatingZustandStore = create<SeatingState>()(
   persist(
     (set) => ({
       assignments: buildPreloadedAssignments(),
+      tableCapacities: {},
       seedVersion: SEATING_STORE_VERSION,
       toast: null,
       undoEntries: null,
@@ -224,6 +252,8 @@ export const useSeatingZustandStore = create<SeatingState>()(
       setUndoEntries: (entries) => set({ undoEntries: entries }),
 
       setAssignments: (next) => set({ assignments: next }),
+
+      setTableCapacities: (next) => set({ tableCapacities: next }),
     }),
     {
       name: STORAGE_KEY,
@@ -231,19 +261,72 @@ export const useSeatingZustandStore = create<SeatingState>()(
       storage: createJSONStorage(() => window.localStorage),
       partialize: (state) => ({
         assignments: state.assignments,
+        tableCapacities: state.tableCapacities,
         seedVersion: state.seedVersion,
       }),
       migrate: (_persistedState, version) => {
-        // Carga inicial limpia por versión: cualquier estado previo de otra versión
-        // se reinicializa limpiamente con la nómina oficial del PDF del Salón Dorado.
+        if (
+          version >= 2 &&
+          version <= 7 &&
+          _persistedState &&
+          typeof _persistedState === 'object' &&
+          'assignments' in _persistedState
+        ) {
+          const nextCapacities = sanitizeTableCapacities(
+            (_persistedState as { tableCapacities?: unknown }).tableCapacities
+          );
+          const nextAssignments = sanitizeAssignmentsMap(
+            (_persistedState as { assignments?: unknown }).assignments,
+            nextCapacities
+          );
+
+          const swapPair = (a: string, b: string) => {
+            const valA = nextAssignments[a];
+            const valB = nextAssignments[b];
+            if (valB) {
+              nextAssignments[a] = valB;
+            } else {
+              delete nextAssignments[a];
+            }
+            if (valA) {
+              nextAssignments[b] = valA;
+            } else {
+              delete nextAssignments[b];
+            }
+          };
+
+          if (version === 3) {
+            swapPair('mesa-21', 'mesa-13');
+            swapPair('mesa-20', 'mesa-12');
+          } else if (version === 4) {
+            swapPair('mesa-20', 'mesa-12');
+          }
+
+          const freshPreloaded = buildPreloadedAssignments();
+          if (version < 6 && freshPreloaded['testera-a']) {
+            nextAssignments['testera-a'] = freshPreloaded['testera-a'];
+          }
+          if (version < 7 && freshPreloaded['mesa-b']) {
+            nextAssignments['mesa-b'] = freshPreloaded['mesa-b'];
+          }
+
+          return {
+            assignments: nextAssignments,
+            tableCapacities: nextCapacities,
+            seedVersion: SEATING_STORE_VERSION,
+          };
+        }
+
         if (version !== SEATING_STORE_VERSION) {
           return {
             assignments: buildPreloadedAssignments(),
+            tableCapacities: {},
             seedVersion: SEATING_STORE_VERSION,
           };
         }
         return _persistedState as {
           assignments: AssignmentsMap;
+          tableCapacities: Record<string, number>;
           seedVersion: number;
         };
       },
@@ -253,12 +336,16 @@ export const useSeatingZustandStore = create<SeatingState>()(
 
 export function useSeatingStore() {
   const assignments = useSeatingZustandStore((s) => s.assignments);
+  const tableCapacities = useSeatingZustandStore((s) => s.tableCapacities);
   const toast = useSeatingZustandStore((s) => s.toast);
   const undoEntries = useSeatingZustandStore((s) => s.undoEntries);
   const showToast = useSeatingZustandStore((s) => s.showToast);
   const dismissToast = useSeatingZustandStore((s) => s.dismissToast);
   const setUndoEntries = useSeatingZustandStore((s) => s.setUndoEntries);
   const setAssignments = useSeatingZustandStore((s) => s.setAssignments);
+  const setTableCapacities = useSeatingZustandStore(
+    (s) => s.setTableCapacities
+  );
 
   useEffect(() => {
     return () => {
@@ -269,48 +356,110 @@ export function useSeatingStore() {
     };
   }, []);
 
+  const setTableCapacity = useCallback(
+    async (
+      tableId: string,
+      nextCapacity: number,
+      label?: string
+    ): Promise<{ ok: boolean; error?: string }> => {
+      if (!VALID_TABLE_ID_REGEX.test(tableId)) {
+        return { ok: false, error: 'Mesa inválida.' };
+      }
+      const existing = assignments[tableId];
+      const occupied = existing?.guestsCount ?? 0;
+      const minAllowed = Math.max(MIN_SEATS_PER_TABLE, occupied);
+      const clamped = Math.min(
+        MAX_SEATS_PER_TABLE,
+        Math.max(minAllowed, Math.round(nextCapacity))
+      );
+
+      if (nextCapacity < occupied) {
+        return {
+          ok: false,
+          error: `Ya hay ${occupied} sillas ocupadas en esta mesa.`,
+        };
+      }
+
+      const baseCapacity = SALON_TABLE_MAP[tableId]?.capacity ?? DEFAULT_SEATS_PER_TABLE;
+      const nextCaps = { ...tableCapacities };
+      if (clamped === baseCapacity) {
+        delete nextCaps[tableId];
+      } else {
+        nextCaps[tableId] = clamped;
+      }
+
+      setTableCapacities(nextCaps);
+      if (label) {
+        showToast(`${label}: capacidad ajustada a ${clamped} sillas`);
+      }
+      return { ok: true };
+    },
+    [assignments, setTableCapacities, showToast, tableCapacities]
+  );
+
   const addBookingToTable = useCallback(
     async (
       tableId: string,
       booking: TableBooking,
-      label: string
+      label: string,
+      autoExpandCapacity = true
     ): Promise<{ ok: boolean; error?: string }> => {
       if (!VALID_TABLE_ID_REGEX.test(tableId)) {
         return { ok: false, error: 'Mesa inválida.' };
       }
 
-      const capacity = getTableCapacity(tableId);
-      const cleanBooking = sanitizeBooking(booking, capacity);
-      if (!cleanBooking) {
-        return { ok: false, error: 'Ingresa un nombre válido.' };
-      }
-
+      const currentCap = getTableCapacity(tableId, tableCapacities);
       const existing = assignments[tableId];
       const currentBookings = existing ? getTableBookings(existing) : [];
       const currentTotal = currentBookings.reduce(
         (sum, b) => sum + b.guestsCount,
         0
       );
-      const available = capacity - currentTotal;
 
-      if (available <= 0) {
-        return {
-          ok: false,
-          error: `Esta mesa ya fue completada (${capacity}/${capacity} sillas).`,
-        };
+      const cleanBooking = sanitizeBooking(booking, MAX_SEATS_PER_TABLE);
+      if (!cleanBooking) {
+        return { ok: false, error: 'Ingresa un nombre válido.' };
       }
-      if (cleanBooking.guestsCount > available) {
+
+      const requiredTotal = currentTotal + cleanBooking.guestsCount;
+      if (requiredTotal > MAX_SEATS_PER_TABLE) {
+        const maxCanAdd = Math.max(0, MAX_SEATS_PER_TABLE - currentTotal);
         return {
           ok: false,
           error:
-            available === 1
-              ? 'Solo queda 1 silla disponible en esta mesa.'
-              : `Solo quedan ${available} sillas disponibles en esta mesa.`,
+            maxCanAdd === 0
+              ? `Se alcanzó el máximo permitido (${MAX_SEATS_PER_TABLE}/${MAX_SEATS_PER_TABLE} sillas).`
+              : `Solo se pueden agregar hasta ${maxCanAdd} sillas más (máximo ${MAX_SEATS_PER_TABLE}).`,
         };
       }
 
+      let effectiveCap = currentCap;
+      if (requiredTotal > currentCap) {
+        if (!autoExpandCapacity) {
+          const available = currentCap - currentTotal;
+          return {
+            ok: false,
+            error:
+              available <= 0
+                ? `Esta mesa ya fue completada (${currentCap}/${currentCap} sillas).`
+                : available === 1
+                  ? 'Solo queda 1 silla disponible en esta mesa.'
+                  : `Solo quedan ${available} sillas disponibles en esta mesa.`,
+          };
+        }
+        effectiveCap = requiredTotal;
+        const nextCaps = { ...tableCapacities };
+        const baseCap = SALON_TABLE_MAP[tableId]?.capacity ?? DEFAULT_SEATS_PER_TABLE;
+        if (effectiveCap === baseCap) {
+          delete nextCaps[tableId];
+        } else {
+          nextCaps[tableId] = effectiveCap;
+        }
+        setTableCapacities(nextCaps);
+      }
+
       const nextBookings = [...currentBookings, cleanBooking];
-      const summary = summarizeBookings(nextBookings, capacity);
+      const summary = summarizeBookings(nextBookings, effectiveCap);
       const wasSharedAddition = Boolean(existing);
 
       setAssignments({
@@ -326,21 +475,28 @@ export function useSeatingStore() {
       });
       setUndoEntries(null);
 
-      const remaining = getRemainingSeats(summary.guestsCount, capacity);
+      const remaining = getRemainingSeats(summary.guestsCount, effectiveCap);
       showToast(
         wasSharedAddition
           ? remaining === 0
-            ? `${cleanBooking.guestName} completó ${label} (${capacity}/${capacity} sillas)`
-            : `${cleanBooking.guestName} (+${cleanBooking.guestsCount}) sumado a ${label} (${summary.guestsCount}/${capacity} · ${formatRemainingSeats(
+            ? `${cleanBooking.guestName} sumado a ${label} (${summary.guestsCount}/${effectiveCap} sillas)`
+            : `${cleanBooking.guestName} (+${cleanBooking.guestsCount}) sumado a ${label} (${summary.guestsCount}/${effectiveCap} · ${formatRemainingSeats(
                 remaining
               ).toLowerCase()})`
-          : `${label} reservada para ${cleanBooking.guestName} (${summary.guestsCount}/${capacity} · ${formatRemainingSeats(
+          : `${label} reservada para ${cleanBooking.guestName} (${summary.guestsCount}/${effectiveCap} · ${formatRemainingSeats(
               remaining
             ).toLowerCase()})`
       );
       return { ok: true };
     },
-    [assignments, setAssignments, setUndoEntries, showToast]
+    [
+      assignments,
+      setAssignments,
+      setTableCapacities,
+      setUndoEntries,
+      showToast,
+      tableCapacities,
+    ]
   );
 
   const updateBookingAtIndex = useCallback(
@@ -356,13 +512,13 @@ export function useSeatingStore() {
       const existing = assignments[tableId];
       if (!existing) return { ok: false, error: 'La mesa no está reservada.' };
 
-      const capacity = getTableCapacity(tableId);
+      const currentCap = getTableCapacity(tableId, tableCapacities);
       const currentBookings = getTableBookings(existing);
       if (bookingIndex < 0 || bookingIndex >= currentBookings.length) {
         return { ok: false, error: 'Reserva no encontrada.' };
       }
 
-      const clean = sanitizeBooking(updatedBooking, capacity);
+      const clean = sanitizeBooking(updatedBooking, MAX_SEATS_PER_TABLE);
       if (!clean) {
         return { ok: false, error: 'Ingresa un nombre válido.' };
       }
@@ -371,8 +527,9 @@ export function useSeatingStore() {
         (sum, b, idx) => (idx === bookingIndex ? sum : sum + b.guestsCount),
         0
       );
-      if (otherSeats + clean.guestsCount > capacity) {
-        const maxAllowed = capacity - otherSeats;
+      const newTotal = otherSeats + clean.guestsCount;
+      if (newTotal > MAX_SEATS_PER_TABLE) {
+        const maxAllowed = Math.max(1, MAX_SEATS_PER_TABLE - otherSeats);
         return {
           ok: false,
           error: `Máximo ${maxAllowed} ${
@@ -381,10 +538,17 @@ export function useSeatingStore() {
         };
       }
 
+      let effectiveCap = currentCap;
+      if (newTotal > currentCap) {
+        effectiveCap = newTotal;
+        const nextCaps = { ...tableCapacities, [tableId]: effectiveCap };
+        setTableCapacities(nextCaps);
+      }
+
       const nextBookings = currentBookings.map((b, idx) =>
         idx === bookingIndex ? clean : b
       );
-      const summary = summarizeBookings(nextBookings, capacity);
+      const summary = summarizeBookings(nextBookings, effectiveCap);
 
       setAssignments({
         ...assignments,
@@ -399,15 +563,160 @@ export function useSeatingStore() {
       });
       setUndoEntries(null);
 
-      const remaining = getRemainingSeats(summary.guestsCount, capacity);
+      const remaining = getRemainingSeats(summary.guestsCount, effectiveCap);
       showToast(
-        `${label} actualizada (${summary.guestsCount}/${capacity} · ${formatRemainingSeats(
+        `${label} actualizada (${summary.guestsCount}/${effectiveCap} · ${formatRemainingSeats(
           remaining
         ).toLowerCase()})`
       );
       return { ok: true };
     },
-    [assignments, setAssignments, setUndoEntries, showToast]
+    [
+      assignments,
+      setAssignments,
+      setTableCapacities,
+      setUndoEntries,
+      showToast,
+      tableCapacities,
+    ]
+  );
+
+  const reorderBookingInTable = useCallback(
+    async (
+      tableId: string,
+      fromIndex: number,
+      toIndex: number,
+      label: string
+    ): Promise<boolean> => {
+      const existing = assignments[tableId];
+      if (!existing) return false;
+      const currentBookings = getTableBookings(existing);
+      if (
+        fromIndex < 0 ||
+        fromIndex >= currentBookings.length ||
+        toIndex < 0 ||
+        toIndex >= currentBookings.length ||
+        fromIndex === toIndex
+      ) {
+        return false;
+      }
+
+      const capacity = getTableCapacity(tableId, tableCapacities);
+      const reordered = [...currentBookings];
+      const [moved] = reordered.splice(fromIndex, 1);
+      reordered.splice(toIndex, 0, moved);
+      const summary = summarizeBookings(reordered, capacity);
+
+      setAssignments({
+        ...assignments,
+        [tableId]: {
+          guestName: summary.guestName,
+          guestsCount: summary.guestsCount,
+          tag: summary.tag,
+          notes: summary.notes,
+          reservations: summary.reservations,
+          updatedAt: Date.now(),
+        },
+      });
+      setUndoEntries(null);
+      showToast(
+        `${moved.guestName} recorrido al lugar ${toIndex + 1} en ${label}`
+      );
+      return true;
+    },
+    [assignments, setAssignments, setUndoEntries, showToast, tableCapacities]
+  );
+
+  const moveBookingToTable = useCallback(
+    async (
+      sourceTableId: string,
+      bookingIndex: number,
+      targetTableId: string
+    ): Promise<{ ok: boolean; error?: string }> => {
+      if (sourceTableId === targetTableId) {
+        return { ok: false, error: 'Selecciona una mesa de destino distinta.' };
+      }
+      if (
+        !VALID_TABLE_ID_REGEX.test(sourceTableId) ||
+        !VALID_TABLE_ID_REGEX.test(targetTableId)
+      ) {
+        return { ok: false, error: 'Mesa inválida.' };
+      }
+
+      const sourceEntry = assignments[sourceTableId];
+      if (!sourceEntry) return { ok: false, error: 'Mesa de origen vacía.' };
+      const sourceBookings = getTableBookings(sourceEntry);
+      if (bookingIndex < 0 || bookingIndex >= sourceBookings.length) {
+        return { ok: false, error: 'Invitado no encontrado.' };
+      }
+
+      const movedBooking = sourceBookings[bookingIndex];
+      const targetEntry = assignments[targetTableId];
+      const targetBookings = targetEntry ? getTableBookings(targetEntry) : [];
+      const targetOccupied = targetBookings.reduce(
+        (sum, b) => sum + b.guestsCount,
+        0
+      );
+      const neededTargetSeats = targetOccupied + movedBooking.guestsCount;
+      if (neededTargetSeats > MAX_SEATS_PER_TABLE) {
+        return {
+          ok: false,
+          error: `${getTableDisplayName(targetTableId)} alcanzó el máximo de ${MAX_SEATS_PER_TABLE} sillas.`,
+        };
+      }
+
+      const sourceCap = getTableCapacity(sourceTableId, tableCapacities);
+      let targetCap = getTableCapacity(targetTableId, tableCapacities);
+      if (neededTargetSeats > targetCap) {
+        targetCap = neededTargetSeats;
+        const nextCaps = { ...tableCapacities, [targetTableId]: targetCap };
+        setTableCapacities(nextCaps);
+      }
+
+      const nextAssignments = { ...assignments };
+      const remainingSource = sourceBookings.filter(
+        (_, idx) => idx !== bookingIndex
+      );
+      if (remainingSource.length === 0) {
+        delete nextAssignments[sourceTableId];
+      } else {
+        const srcSummary = summarizeBookings(remainingSource, sourceCap);
+        nextAssignments[sourceTableId] = {
+          guestName: srcSummary.guestName,
+          guestsCount: srcSummary.guestsCount,
+          tag: srcSummary.tag,
+          notes: srcSummary.notes,
+          reservations: srcSummary.reservations,
+          updatedAt: Date.now(),
+        };
+      }
+
+      const nextTargetBookings = [...targetBookings, movedBooking];
+      const dstSummary = summarizeBookings(nextTargetBookings, targetCap);
+      nextAssignments[targetTableId] = {
+        guestName: dstSummary.guestName,
+        guestsCount: dstSummary.guestsCount,
+        tag: dstSummary.tag,
+        notes: dstSummary.notes,
+        reservations: dstSummary.reservations,
+        updatedAt: Date.now(),
+      };
+
+      setAssignments(nextAssignments);
+      setUndoEntries(null);
+      showToast(
+        `${movedBooking.guestName} trasladado de ${getTableDisplayName(sourceTableId)} a ${getTableDisplayName(targetTableId)}`
+      );
+      return { ok: true };
+    },
+    [
+      assignments,
+      setAssignments,
+      setTableCapacities,
+      setUndoEntries,
+      showToast,
+      tableCapacities,
+    ]
   );
 
   const removeBookingAtIndex = useCallback(
@@ -415,7 +724,7 @@ export function useSeatingStore() {
       const prev = assignments[tableId];
       if (!prev) return;
 
-      const capacity = getTableCapacity(tableId);
+      const capacity = getTableCapacity(tableId, tableCapacities);
       const currentBookings = getTableBookings(prev);
       if (bookingIndex < 0 || bookingIndex >= currentBookings.length) return;
 
@@ -449,7 +758,7 @@ export function useSeatingStore() {
         );
       }
     },
-    [assignments, setAssignments, setUndoEntries, showToast]
+    [assignments, setAssignments, setUndoEntries, showToast, tableCapacities]
   );
 
   const freeTable = useCallback(
@@ -505,8 +814,8 @@ export function useSeatingStore() {
       const sourceEntry = assignments[sourceTableId];
       if (!sourceEntry) return false;
 
-      const targetCap = getTableCapacity(targetTableId);
-      const sourceCap = getTableCapacity(sourceTableId);
+      const targetCap = getTableCapacity(targetTableId, tableCapacities);
+      const sourceCap = getTableCapacity(sourceTableId, tableCapacities);
       const targetEntry = assignments[targetTableId];
 
       if (sourceEntry.guestsCount > targetCap) {
@@ -540,7 +849,7 @@ export function useSeatingStore() {
       );
       return true;
     },
-    [assignments, setAssignments, setUndoEntries, showToast]
+    [assignments, setAssignments, setUndoEntries, showToast, tableCapacities]
   );
 
   const clearToldoAssignments = useCallback(
@@ -618,20 +927,24 @@ export function useSeatingStore() {
         (t) => t.sectionId === toldo.id
       );
       const total = sectionTables.length;
-      const capacity = sectionTables.reduce((acc, t) => acc + t.capacity, 0);
+      const capacity = sectionTables.reduce(
+        (acc, t) => acc + getTableCapacity(t.tableId, tableCapacities),
+        0
+      );
       let occupiedTables = 0;
       let assignedGuests = 0;
       let spareSeatsInReserved = 0;
       let vipTables = 0;
 
       for (const table of sectionTables) {
+        const tableCap = getTableCapacity(table.tableId, tableCapacities);
         const entry = assignments[table.tableId];
         if (entry) {
           occupiedTables += 1;
           assignedGuests += entry.guestsCount;
           spareSeatsInReserved += getRemainingSeats(
             entry.guestsCount,
-            table.capacity
+            tableCap
           );
           if (hasVipOrHonorBooking(entry)) {
             vipTables += 1;
@@ -653,36 +966,40 @@ export function useSeatingStore() {
           total > 0 ? Math.round((occupiedTables / total) * 100) : 0,
       };
     });
-  }, [assignments]);
+  }, [assignments, tableCapacities]);
 
   const totals = useMemo(() => {
     let occupiedTables = 0;
     let assignedGuests = 0;
     let spareSeatsInReserved = 0;
     let vipTables = 0;
+    let totalCapacity = 0;
 
     for (const stat of toldoStats) {
       occupiedTables += stat.occupiedTables;
       assignedGuests += stat.assignedGuests;
       spareSeatsInReserved += stat.spareSeatsInReserved;
       vipTables += stat.vipTables;
+      totalCapacity += stat.capacity;
     }
 
+    const totalTables = SALON_TABLES.length;
     return {
-      totalTables: TOTAL_TABLES,
+      totalTables,
       occupiedTables,
-      freeTables: TOTAL_TABLES - occupiedTables,
+      freeTables: totalTables - occupiedTables,
       assignedGuests,
       spareSeatsInReserved,
-      totalCapacity: TOTAL_CAPACITY,
+      totalCapacity,
       vipTables,
       occupancyRate:
-        TOTAL_TABLES > 0 ? Math.round((occupiedTables / TOTAL_TABLES) * 100) : 0,
+        totalTables > 0 ? Math.round((occupiedTables / totalTables) * 100) : 0,
     };
   }, [toldoStats]);
 
   return {
     assignments,
+    tableCapacities,
     toldoStats,
     totals,
     loading: false,
@@ -691,8 +1008,11 @@ export function useSeatingStore() {
     importableLocalCount: 0,
     showToast,
     dismissToast,
+    setTableCapacity,
     addBookingToTable,
     updateBookingAtIndex,
+    reorderBookingInTable,
+    moveBookingToTable,
     removeBookingAtIndex,
     freeTable,
     clearAllAssignments,

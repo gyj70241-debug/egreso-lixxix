@@ -9,6 +9,7 @@ import {
   formatSharedOccupantsSummary,
   getRemainingSeats,
   getTableBookings,
+  getTableCapacity,
   hasVipOrHonorBooking,
 } from '../types/seating';
 import {
@@ -20,6 +21,7 @@ import { CroquisStaticLabels } from './CroquisStaticLabels';
 
 interface CroquisPrintReportProps {
   assignments: AssignmentsMap;
+  tableCapacities?: Record<string, number>;
   toldoStats: ToldoStats[];
   totals: {
     totalTables: number;
@@ -54,6 +56,7 @@ function getPrintCompactName(entry: TableAssignment, maxLen: number): string {
 
 export function CroquisPrintReport({
   assignments,
+  tableCapacities,
   toldoStats,
   totals,
 }: CroquisPrintReportProps) {
@@ -152,6 +155,7 @@ export function CroquisPrintReport({
             )}
 
             {TABLE_SLOTS.map((slot) => {
+              const slotCapacity = getTableCapacity(slot.tableId, tableCapacities);
               const entry = assignments[slot.tableId];
               const isOccupied = Boolean(entry);
               const isVip = hasVipOrHonorBooking(entry);
@@ -187,7 +191,7 @@ export function CroquisPrintReport({
                       </span>
                       {isOccupied && entry && (
                         <span className="font-mono tabular-nums font-semibold text-[7px] text-[#F5E09D] leading-none mt-[2px]">
-                          {entry.guestsCount}/{slot.capacity} ocup.
+                          {entry.guestsCount}/{slotCapacity} ocup.
                         </span>
                       )}
                     </div>
@@ -198,7 +202,7 @@ export function CroquisPrintReport({
                       </span>
                       {isOccupied && entry && (
                         <span className="font-mono tabular-nums font-semibold text-[7px] text-[#F5E09D] leading-none mt-[1px]">
-                          {entry.guestsCount}/{slot.capacity}
+                          {entry.guestsCount}/{slotCapacity}
                         </span>
                       )}
                       {isOccupied && entry && slot.shape !== 'rect-v' && (
@@ -276,10 +280,11 @@ export function CroquisPrintReport({
 
                 <div className="divide-y divide-[#EFE8DC] bg-white">
                   {sectionTables.map((table) => {
+                    const tableCap = getTableCapacity(table.tableId, tableCapacities);
                     const entry = assignments[table.tableId];
                     const remaining = entry
-                      ? getRemainingSeats(entry.guestsCount, table.capacity)
-                      : table.capacity;
+                      ? getRemainingSeats(entry.guestsCount, tableCap)
+                      : tableCap;
                     const isVip =
                       entry?.tag === 'vip' || entry?.tag === 'honor';
 
@@ -320,7 +325,7 @@ export function CroquisPrintReport({
                           {entry ? (
                             <>
                               <div className="font-bold text-[#0F6B4E]">
-                                {entry.guestsCount}/{table.capacity}
+                                {entry.guestsCount}/{tableCap}
                               </div>
                               <div
                                 className={`text-[8.5px] ${
@@ -334,7 +339,7 @@ export function CroquisPrintReport({
                             </>
                           ) : (
                             <div className="text-[#8A908C]">
-                              0/{table.capacity}
+                              0/{tableCap}
                             </div>
                           )}
                         </div>

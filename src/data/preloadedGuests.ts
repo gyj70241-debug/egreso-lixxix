@@ -121,7 +121,7 @@ export const PDF_GUEST_RECORDS: PdfGuestRecord[] = [
   { nro: 74, grado: 'TCNL. DEM.', nombres: 'VLADIMIR ROJAS CALDERÓN', asiste: 'CON ESPOSA', mesaPdf: '12' },
   { nro: 75, grado: 'TCNL. DEM.', nombres: 'HAROLD SOSSA MONTAÑO', asiste: 'CON ESPOSA', mesaPdf: '12' },
 
-  // MESA 13 (Registros 76-80 -> 10 asientos)
+  // MESA 13 (Registros 76-80 -> 10 asientos; Mesa 21 queda libre)
   { nro: 76, grado: 'TCNL. DEM.', nombres: 'GASTÓN JAROL AVILA RIVAS', asiste: 'CON ESPOSA', mesaPdf: '13' },
   { nro: 77, grado: 'TCNL. DEM.', nombres: 'IVAN FUENTES ÁLVAREZ', asiste: 'CON ESPOSA', mesaPdf: '13' },
   { nro: 78, grado: 'TCNL. DEM.', nombres: 'ADRIÁN VILLARROEL VELIZ', asiste: 'CON ESPOSA', mesaPdf: '13' },
@@ -204,31 +204,27 @@ export function buildPreloadedAssignments(): AssignmentsMap {
 
     if (record.mesaPdf === 'A - B') {
       const remainingInA = TESTERA_A_LIMIT - testeraASeats;
-      if (remainingInA >= seatsNeeded) {
+      if (remainingInA >= 1) {
+        // Los 11 titulares de la lista oficial (N° 1 al 11) ocupan Testera A (1 silla c/u)
         pushBooking('testera-a', {
           guestName: fullName,
-          guestsCount: seatsNeeded,
+          guestsCount: 1,
           tag: 'honor',
-          notes: record.asiste === 'CON ESPOSA' ? 'CON ACOMPAÑANTE' : 'SOLO',
+          notes:
+            record.asiste === 'CON ESPOSA'
+              ? 'MESA DE HONOR · ESPOSA EN MESA B'
+              : 'MESA DE HONOR',
         });
-        testeraASeats += seatsNeeded;
-      } else if (remainingInA > 0) {
-        // Llena exactamente los 11 lugares de Testera A y traslada el acompañante restante a Mesa B
-        pushBooking('testera-a', {
-          guestName: fullName,
-          guestsCount: remainingInA,
-          tag: 'honor',
-          notes: 'TITULAR EN TESTERA A (ACOMPAÑANTE EN MESA B)',
-        });
-        testeraASeats += remainingInA;
+        testeraASeats += 1;
 
-        const overflowSeats = seatsNeeded - remainingInA;
-        pushBooking('mesa-b', {
-          guestName: `ACOMPAÑANTE DE ${fullName}`,
-          guestsCount: overflowSeats,
-          tag: 'honor',
-          notes: 'ASIGNADO A MESA B TRAS COMPLETAR TESTERA A',
-        });
+        if (record.asiste === 'CON ESPOSA') {
+          pushBooking('mesa-b', {
+            guestName: `ESPOSA DE ${fullName}`,
+            guestsCount: 1,
+            tag: 'honor',
+            notes: 'ESPOSA DE TITULAR EN TESTERA A',
+          });
+        }
       } else {
         pushBooking('mesa-b', {
           guestName: fullName,

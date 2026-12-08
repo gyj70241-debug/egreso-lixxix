@@ -217,16 +217,16 @@ export const CROQUIS_FLOOR_LABELS: CroquisFloorLabel[] = [
   { label: '9', x0: 975, y0: 74, x1: 1011, y1: 99 },
   { label: '10', x0: 1050, y0: 491, x1: 1086, y1: 537 },
   { label: '11', x0: 1200, y0: 101, x1: 1237, y1: 141 },
-  { label: '21', x0: 1158, y0: 642, x1: 1193, y1: 685 },
-  { label: '20', x0: 1153, y0: 765, x1: 1189, y1: 814 },
+  { label: '13', x0: 1158, y0: 642, x1: 1193, y1: 685 },
+  { label: '12', x0: 1153, y0: 765, x1: 1189, y1: 814 },
   { label: '19', x0: 1022, y0: 641, x1: 1059, y1: 686 },
   { label: '18', x0: 1018, y0: 767, x1: 1055, y1: 812 },
   { label: '17', x0: 895, y0: 645, x1: 931, y1: 690 },
   { label: '16', x0: 893, y0: 768, x1: 929, y1: 814 },
   { label: '15', x0: 755, y0: 637, x1: 792, y1: 683 },
   { label: '14', x0: 761, y0: 773, x1: 797, y1: 818 },
-  { label: '13', x0: 627, y0: 639, x1: 663, y1: 685 },
-  { label: '12', x0: 628, y0: 778, x1: 664, y1: 824 },
+  { label: '21', x0: 627, y0: 639, x1: 663, y1: 685 },
+  { label: '20', x0: 628, y0: 778, x1: 664, y1: 824 },
 ].map((item) => ({
   ...item,
   xPct: Number((((item.x0 + item.x1) / 2 / CROQUIS_IMAGE_WIDTH) * 100).toFixed(2)),
@@ -439,18 +439,18 @@ const COORDINATES_BY_TABLE_ID: Record<string, { xPct: number; yPct: number }> = 
   'mesa-8': { xPct: 73.2, yPct: 53.2 },
   'mesa-10': { xPct: 88.2, yPct: 53.1 },
 
-  // Anexo (Mesas 12 a 21 en franja inferior)
-  'mesa-13': { xPct: 44.8, yPct: 69.5 },
+  // Anexo (Mesas 12 a 21 en franja inferior: 21/20 a la izquierda, 13/12 a la derecha)
+  'mesa-21': { xPct: 44.8, yPct: 69.5 },
   'mesa-15': { xPct: 55.7, yPct: 69.6 },
   'mesa-17': { xPct: 66.2, yPct: 69.5 },
   'mesa-19': { xPct: 76.8, yPct: 69.6 },
-  'mesa-21': { xPct: 87.8, yPct: 69.5 },
+  'mesa-13': { xPct: 87.8, yPct: 69.5 },
 
-  'mesa-12': { xPct: 44.8, yPct: 82.2 },
+  'mesa-20': { xPct: 44.8, yPct: 82.2 },
   'mesa-14': { xPct: 55.7, yPct: 82.2 },
   'mesa-16': { xPct: 66.2, yPct: 82.2 },
   'mesa-18': { xPct: 76.8, yPct: 82.2 },
-  'mesa-20': { xPct: 87.8, yPct: 82.2 },
+  'mesa-12': { xPct: 87.8, yPct: 82.2 },
 };
 
 export const TABLE_SLOTS: TableLayoutSlot[] = SALON_TABLES.map((t) => {
@@ -478,7 +478,22 @@ export function getRoundChairs(chairCount = SEATS_PER_TABLE) {
 export const ROUND_CHAIRS = getRoundChairs(SEATS_PER_TABLE);
 
 export function getRectHChairs(chairCount = SEATS_PER_TABLE) {
-  if (chairCount >= 11) {
+  if (chairCount <= 10) {
+    return [
+      { chairNum: 1, x: 20, y: 2, w: 12, h: 7 },
+      { chairNum: 2, x: 38, y: 2, w: 12, h: 7 },
+      { chairNum: 3, x: 56, y: 2, w: 12, h: 7 },
+      { chairNum: 4, x: 74, y: 2, w: 12, h: 7 },
+      { chairNum: 5, x: 96, y: 21, w: 7, h: 12 },
+      { chairNum: 6, x: 74, y: 45, w: 12, h: 7 },
+      { chairNum: 7, x: 56, y: 45, w: 12, h: 7 },
+      { chairNum: 8, x: 38, y: 45, w: 12, h: 7 },
+      { chairNum: 9, x: 20, y: 45, w: 12, h: 7 },
+      { chairNum: 10, x: 3, y: 21, w: 7, h: 12 },
+    ];
+  }
+
+  if (chairCount === 11) {
     return [
       { chairNum: 1, x: 14, y: 2, w: 11, h: 7 },
       { chairNum: 2, x: 30, y: 2, w: 11, h: 7 },
@@ -494,48 +509,107 @@ export function getRectHChairs(chairCount = SEATS_PER_TABLE) {
     ];
   }
 
-  return [
-    { chairNum: 1, x: 20, y: 2, w: 12, h: 7 },
-    { chairNum: 2, x: 38, y: 2, w: 12, h: 7 },
-    { chairNum: 3, x: 56, y: 2, w: 12, h: 7 },
-    { chairNum: 4, x: 74, y: 2, w: 12, h: 7 },
-    { chairNum: 5, x: 96, y: 21, w: 7, h: 12 },
-    { chairNum: 6, x: 74, y: 45, w: 12, h: 7 },
-    { chairNum: 7, x: 56, y: 45, w: 12, h: 7 },
-    { chairNum: 8, x: 38, y: 45, w: 12, h: 7 },
-    { chairNum: 9, x: 20, y: 45, w: 12, h: 7 },
-    { chairNum: 10, x: 3, y: 21, w: 7, h: 12 },
-  ];
+  const sideSlots = Math.max(2, chairCount - 2);
+  const topCount = Math.ceil(sideSlots / 2);
+  const bottomCount = sideSlots - topCount;
+  const chairs: { chairNum: number; x: number; y: number; w: number; h: number }[] = [];
+  let num = 1;
+
+  const topSpan = 76;
+  const topStep = topSpan / Math.max(1, topCount - 1);
+  const topW = Math.max(6, Math.min(11, Math.floor(topSpan / topCount) - 3));
+  for (let i = 0; i < topCount; i++) {
+    const cx = topCount === 1 ? 53 : 15 + i * topStep;
+    chairs.push({ chairNum: num++, x: Number((cx - topW / 2).toFixed(1)), y: 2, w: topW, h: 7 });
+  }
+
+  chairs.push({ chairNum: num++, x: 96, y: 21, w: 7, h: 12 });
+
+  const botSpan = 76;
+  const botStep = botSpan / Math.max(1, bottomCount - 1);
+  const botW = Math.max(6, Math.min(11, Math.floor(botSpan / Math.max(1, bottomCount)) - 3));
+  for (let i = bottomCount - 1; i >= 0; i--) {
+    const cx = bottomCount === 1 ? 53 : 15 + i * botStep;
+    chairs.push({ chairNum: num++, x: Number((cx - botW / 2).toFixed(1)), y: 45, w: botW, h: 7 });
+  }
+
+  chairs.push({ chairNum: num++, x: 3, y: 21, w: 7, h: 12 });
+  return chairs;
 }
 
 export const RECT_H_CHAIRS = getRectHChairs(SEATS_PER_TABLE);
 
 export function getRectVChairs(chairCount = SEATS_PER_TABLE) {
-  const base: { chairNum: number; x: number; y: number; w: number; h: number }[] = [
-    { chairNum: 1, x: 2, y: 18, w: 7, h: 12 },
-    { chairNum: 2, x: 2, y: 36, w: 7, h: 12 },
-    { chairNum: 3, x: 2, y: 54, w: 7, h: 12 },
-    { chairNum: 4, x: 2, y: 72, w: 7, h: 12 },
-    { chairNum: 5, x: 21, y: 3, w: 12, h: 7 },
-    { chairNum: 6, x: 45, y: 18, w: 7, h: 12 },
-    { chairNum: 7, x: 45, y: 36, w: 7, h: 12 },
-    { chairNum: 8, x: 45, y: 54, w: 7, h: 12 },
-    { chairNum: 9, x: 45, y: 72, w: 7, h: 12 },
-    { chairNum: 10, x: 21, y: 96, w: 12, h: 7 },
-  ];
-  if (chairCount >= 11) {
-    base.push({ chairNum: 11, x: 21, y: 88, w: 12, h: 6 });
+  if (chairCount <= 10) {
+    return [
+      { chairNum: 1, x: 2, y: 18, w: 7, h: 12 },
+      { chairNum: 2, x: 2, y: 36, w: 7, h: 12 },
+      { chairNum: 3, x: 2, y: 54, w: 7, h: 12 },
+      { chairNum: 4, x: 2, y: 72, w: 7, h: 12 },
+      { chairNum: 5, x: 21, y: 3, w: 12, h: 7 },
+      { chairNum: 6, x: 45, y: 18, w: 7, h: 12 },
+      { chairNum: 7, x: 45, y: 36, w: 7, h: 12 },
+      { chairNum: 8, x: 45, y: 54, w: 7, h: 12 },
+      { chairNum: 9, x: 45, y: 72, w: 7, h: 12 },
+      { chairNum: 10, x: 21, y: 96, w: 12, h: 7 },
+    ];
   }
-  return base;
+
+  const sideSlots = Math.max(2, chairCount - 2);
+  const leftCount = Math.ceil(sideSlots / 2);
+  const rightCount = sideSlots - leftCount;
+  const chairs: { chairNum: number; x: number; y: number; w: number; h: number }[] = [];
+  let num = 1;
+
+  const leftSpan = 68;
+  const leftStep = leftSpan / Math.max(1, leftCount - 1);
+  const leftH = Math.max(6, Math.min(11, Math.floor(leftSpan / leftCount) - 3));
+  for (let i = 0; i < leftCount; i++) {
+    const cy = leftCount === 1 ? 53 : 19 + i * leftStep;
+    chairs.push({ chairNum: num++, x: 2, y: Number((cy - leftH / 2).toFixed(1)), w: 7, h: leftH });
+  }
+
+  chairs.push({ chairNum: num++, x: 21, y: 3, w: 12, h: 7 });
+
+  const rightSpan = 68;
+  const rightStep = rightSpan / Math.max(1, rightCount - 1);
+  const rightH = Math.max(6, Math.min(11, Math.floor(rightSpan / Math.max(1, rightCount)) - 3));
+  for (let i = 0; i < rightCount; i++) {
+    const cy = rightCount === 1 ? 53 : 19 + i * rightStep;
+    chairs.push({ chairNum: num++, x: 45, y: Number((cy - rightH / 2).toFixed(1)), w: 7, h: rightH });
+  }
+
+  chairs.push({ chairNum: num++, x: 21, y: 96, w: 12, h: 7 });
+  return chairs;
 }
 
-export const TESTERA_V_CHAIRS = Array.from({ length: 11 }, (_, idx) => ({
-  chairNum: idx + 1,
-  x: 4,
-  y: 16 + idx * 21,
-  w: 11,
-  h: 14,
-}));
+export function getTesteraVChairs(chairCount = 11) {
+  const safeCount = Math.max(1, Math.min(20, Math.round(chairCount)));
+  if (safeCount === 11) {
+    return Array.from({ length: 11 }, (_, idx) => ({
+      chairNum: idx + 1,
+      x: 4,
+      y: 16 + idx * 21,
+      w: 11,
+      h: 14,
+    }));
+  }
+
+  const startY = 14;
+  const endY = 246;
+  const usable = endY - startY;
+  const step = safeCount > 1 ? usable / safeCount : usable;
+  const h = Math.max(6, Math.min(14, Math.floor(step - 3)));
+  return Array.from({ length: safeCount }, (_, idx) => ({
+    chairNum: idx + 1,
+    x: 4,
+    y: Number((startY + idx * step + (step - h) / 2).toFixed(1)),
+    w: 11,
+    h,
+  }));
+}
+
+export const TESTERA_V_CHAIRS = getTesteraVChairs(11);
 
 export function getShortTableLabel(name: string, maxLen = 11): string {
   const trimmed = toReservationUpper(name.trim());

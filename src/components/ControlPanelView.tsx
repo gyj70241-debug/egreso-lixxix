@@ -27,11 +27,13 @@ import {
   formatRemainingSeats,
   formatSharedOccupantsSummary,
   getRemainingSeats,
+  getTableCapacity,
 } from '../types/seating';
 import { ToldoStats } from '../hooks/useSeatingStore';
 
 interface ControlPanelViewProps {
   assignments: AssignmentsMap;
+  tableCapacities?: Record<string, number>;
   toldoStats: ToldoStats[];
   totals: {
     totalTables: number;
@@ -80,6 +82,7 @@ interface ControlPanelViewProps {
 
 export function ControlPanelView({
   assignments,
+  tableCapacities,
   toldoStats,
   totals,
   savingTables,
@@ -181,23 +184,24 @@ export function ControlPanelView({
         if (!hay.includes(q)) continue;
       }
 
+      const capacity = getTableCapacity(table.tableId, tableCapacities);
       rows.push({
         tableId: table.tableId,
         toldoId: table.sectionId,
         toldoName: table.sectionName,
         tableNumber: table.tableNumber,
         tableLabel: table.label,
-        capacity: table.capacity,
+        capacity,
         guestName: formatSharedOccupantsSummary(entry),
         guestsCount: entry.guestsCount,
-        remaining: getRemainingSeats(entry.guestsCount, table.capacity),
+        remaining: getRemainingSeats(entry.guestsCount, capacity),
         tag: entry.tag,
         notes: entry.notes,
       });
     }
 
     return rows;
-  }, [assignments, search, toldoFilter]);
+  }, [assignments, search, tableCapacities, toldoFilter]);
 
   const selectedClearToldoStat = useMemo(
     () => toldoStats.find((s) => s.toldoId === clearToldoId),
@@ -298,7 +302,7 @@ export function ControlPanelView({
       toldoName: def.sectionName,
       tableNumber: def.tableNumber,
       tableLabel: def.label,
-      capacity: def.capacity,
+      capacity: getTableCapacity(def.tableId, tableCapacities),
     });
   }
 
@@ -772,7 +776,9 @@ export function ControlPanelView({
                               setMovingSourceId(
                                 isMoving ? null : row.tableId
                               );
-                              setMoveTargetTableId('mesa-21');
+                              setMoveTargetTableId(
+                                row.tableId === 'mesa-21' ? 'mesa-12' : 'mesa-21'
+                              );
                             }}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#0F6B4E] bg-[#0F6B4E]/10 hover:bg-[#0F6B4E]/20 rounded-md transition-colors whitespace-nowrap"
                           >

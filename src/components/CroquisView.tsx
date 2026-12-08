@@ -8,6 +8,7 @@ import {
 import {
   Crosshair,
   Hand,
+  ListOrdered,
   Maximize2,
   Minimize2,
   Printer,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 import {
   AssignmentsMap,
+  SALON_TABLE_MAP,
   TAG_LABELS,
   TableAssignment,
   TableSelection,
@@ -26,6 +28,7 @@ import {
   formatSharedOccupantsSummary,
   getRemainingSeats,
   getTableBookings,
+  getTableCapacity,
   hasVipOrHonorBooking,
 } from '../types/seating';
 import { ToldoStats } from '../hooks/useSeatingStore';
@@ -33,12 +36,12 @@ import {
   CROQUIS_ASPECT,
   SALON_FOCUS_ZONES,
   TABLE_SLOTS,
-  TESTERA_V_CHAIRS,
   TableShape,
   getRectHChairs,
   getRectVChairs,
   getRoundChairs,
   getShortTableLabel,
+  getTesteraVChairs,
   useHorizontalCroquisSrc,
 } from '../utils/croquisLayout';
 import { CroquisPrintReport } from './CroquisPrintReport';
@@ -46,6 +49,7 @@ import { CroquisStaticLabels } from './CroquisStaticLabels';
 
 interface CroquisViewProps {
   assignments: AssignmentsMap;
+  tableCapacities?: Record<string, number>;
   toldoStats: ToldoStats[];
   totals: {
     totalTables: number;
@@ -61,6 +65,7 @@ interface CroquisViewProps {
   onPrint?: () => void;
   initialFocusToldoId?: number | null;
   onClearInitialFocus?: () => void;
+  onFullscreenChange?: (isFullscreen: boolean) => void;
 }
 
 type CroquisFilter =
@@ -417,6 +422,7 @@ function TesteraCroquisTable({
 }) {
   const isOccupied = Boolean(entry);
   const occupiedCount = entry?.guestsCount ?? 0;
+  const chairs = useMemo(() => getTesteraVChairs(capacity), [capacity]);
 
   return (
     <svg
@@ -424,7 +430,7 @@ function TesteraCroquisTable({
       className="w-full h-full overflow-visible drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]"
       aria-hidden="true"
     >
-      {TESTERA_V_CHAIRS.map((chair) => {
+      {chairs.map((chair) => {
         const filled = isOccupied && chair.chairNum <= occupiedCount;
         return (
           <rect
@@ -497,12 +503,14 @@ function TesteraCroquisTable({
 
 export function CroquisView({
   assignments,
+  tableCapacities,
   toldoStats,
   totals,
   onSelectTable,
   onPrint,
   initialFocusToldoId,
   onClearInitialFocus,
+  onFullscreenChange,
 }: CroquisViewProps) {
   const [filter, setFilter] = useState<CroquisFilter>('todas');
   const [shapeFilter, setShapeFilter] = useState<ShapeFilter>('todas');
@@ -571,6 +579,16 @@ export function CroquisView({
         });
     }
   };
+
+  useEffect(() => {
+    onFullscreenChange?.(expanded);
+  }, [expanded, onFullscreenChange]);
+
+  useEffect(() => {
+    return () => {
+      onFullscreenChange?.(false);
+    };
+  }, [onFullscreenChange]);
 
   const closeFullscreen = () => {
     setExpanded(false);
@@ -669,10 +687,11 @@ export function CroquisView({
     }[] = [];
 
     for (const slot of TABLE_SLOTS) {
+      const slotCapacity = getTableCapacity(slot.tableId, tableCapacities);
       const entry = assignments[slot.tableId];
       const isOccupied = Boolean(entry);
       const hasSpare =
-        isOccupied && getRemainingSeats(entry!.guestsCount, slot.capacity) > 0;
+        isOccupied && getRemainingSeats(entry!.guestsCount, slotCapacity) > 0;
       const isVip = hasVipOrHonorBooking(entry);
 
       let matchesFilter = true;
@@ -715,7 +734,7 @@ export function CroquisView({
         toldoName: slot.sectionName,
         tableNumber: slot.tableNumber,
         shape: slot.shape,
-        capacity: slot.capacity,
+        capacity: slotCapacity,
         xPct: slot.xPct,
         yPct: slot.yPct,
         isOccupied,
@@ -725,7 +744,7 @@ export function CroquisView({
     }
 
     return list;
-  }, [assignments, filter, shapeFilter, trimmedQuery]);
+  }, [assignments, filter, shapeFilter, tableCapacities, trimmedQuery]);
 
   const matchingSearchMarkers = useMemo(
     () => markers.filter((m) => trimmedQuery && m.matchesQuery && m.matchesFilter),
@@ -856,9 +875,13 @@ export function CroquisView({
         onMouseMove={handleMouseMove}
         onMouseUp={endDrag}
         onMouseLeave={endDrag}
-        className={`flex overflow-auto rounded-xl border border-[#D4B45E]/65 bg-[#1B1712] shadow-[0_20px_50px_-16px_rgba(0,0,0,0.85)] ${
+        className={`flex overflow-auto rounded-xl border border-[#D4B45E]/65 shadow-[0_20px_50px_-16px_rgba(0,0,0,0.85)] ${
           currentZoom > 100 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : ''
-        } ${isFullscreen ? 'flex-1 min-h-0 w-full p-1 sm:p-2' : 'max-h-[88vh] p-1.5 sm:p-3'}`}
+        } ${
+          isFullscreen
+            ? 'flex-1 min-h-0 w-full p-1 sm:p-2 bg-[#14110D]/32'
+            : 'max-h-[88vh] p-1.5 sm:p-3 bg-[#1B1712]/70'
+        }`}
       >
         <div
           className="m-auto shrink-0 transition-[width] duration-200 ease-out"
@@ -1083,7 +1106,8 @@ export function CroquisView({
   return (
     <>
       <div className="print:hidden">
-        <section className="bg-[#FBF9F5]/92 backdrop-blur-md border border-[#D4B45E]/65 rounded-xl px-5 py-5 sm:px-7 sm:py-6 shadow-[0_18px_42px_-14px_rgba(0,0,0,0.82)]">
+        <div className={expanded ? 'hidden' : ''}>
+          <section className="bg-[#FBF9F5]/92 backdrop-blur-md border border-[#D4B45E]/65 rounded-xl px-5 py-5 sm:px-7 sm:py-6 shadow-[0_18px_42px_-14px_rgba(0,0,0,0.82)]">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
               <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421] tracking-tight">
@@ -1156,6 +1180,26 @@ export function CroquisView({
                   <span>Centrar ({matchingSearchMarkers.length})</span>
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  const testera = SALON_TABLE_MAP['testera-a'];
+                  if (!testera) return;
+                  onSelectTable({
+                    tableId: testera.tableId,
+                    toldoId: testera.sectionId,
+                    toldoName: testera.sectionName,
+                    tableNumber: testera.tableNumber,
+                    tableLabel: testera.label,
+                    capacity: getTableCapacity(testera.tableId, tableCapacities),
+                  });
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE] border border-[#C9A959]/80 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              >
+                <ListOrdered className="w-3.5 h-3.5 text-[#0F6B4E]" aria-hidden="true" />
+                <span>Recorrer desde Testera</span>
+              </button>
 
               {onPrint && (
                 <button
@@ -1391,15 +1435,16 @@ export function CroquisView({
         <div className="mt-4 w-[calc(100vw-2rem)] sm:w-[calc(100vw-4rem)] max-w-[1600px] relative left-1/2 -translate-x-1/2">
           {renderCroquisCanvas(false)}
         </div>
+        </div>
 
         {expanded && (
           <div
-            className="fixed inset-0 z-50 bg-[#0A0907]/98 backdrop-blur-md p-2 sm:p-3 flex flex-col gap-2 no-print"
+            className="fixed inset-0 z-50 bg-[#0A0907]/38 backdrop-blur-[2px] p-2 sm:p-3 flex flex-col gap-2 no-print"
             role="dialog"
             aria-modal="true"
             aria-label="Croquis del Salón Dorado en pantalla completa"
           >
-            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-[#14110D] border border-[#D4B45E]/55 rounded-xl px-3.5 py-2 text-xs text-[#F3EFE6]">
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-[#14110D]/82 backdrop-blur-sm border border-[#D4B45E]/55 rounded-xl px-3.5 py-2 text-xs text-[#F3EFE6]">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
                 <span className="font-display text-base sm:text-lg font-bold text-[#FBF9F5] whitespace-nowrap">
                   Croquis Completo del Salón Dorado
@@ -1479,6 +1524,7 @@ export function CroquisView({
 
       <CroquisPrintReport
         assignments={assignments}
+        tableCapacities={tableCapacities}
         toldoStats={toldoStats}
         totals={totals}
       />

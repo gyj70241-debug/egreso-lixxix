@@ -4,6 +4,7 @@ import {
   TAG_LABELS,
   formatSharedOccupantsSummary,
   getRemainingSeats,
+  getTableCapacity,
 } from '../types/seating';
 
 function escapeCsvCell(value: string | number): string {
@@ -25,7 +26,10 @@ function triggerFileDownload(blob: Blob, filename: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function exportToCSV(assignments: AssignmentsMap): void {
+export function exportToCSV(
+  assignments: AssignmentsMap,
+  tableCapacities?: Record<string, number>
+): void {
   const headers = [
     'Sector',
     'Mesa',
@@ -41,10 +45,11 @@ export function exportToCSV(assignments: AssignmentsMap): void {
   const rows: string[] = [headers.map(escapeCsvCell).join(',')];
 
   for (const table of SALON_TABLES) {
+    const cap = getTableCapacity(table.tableId, tableCapacities);
     const entry = assignments[table.tableId];
     if (entry) {
-      const occupied = Math.min(table.capacity, Math.max(1, entry.guestsCount));
-      const remaining = getRemainingSeats(occupied, table.capacity);
+      const occupied = Math.min(cap, Math.max(1, entry.guestsCount));
+      const remaining = getRemainingSeats(occupied, cap);
       rows.push(
         [
           table.sectionName,
@@ -52,7 +57,7 @@ export function exportToCSV(assignments: AssignmentsMap): void {
           entry.reservations.length > 1 ? 'Compartida' : 'Reservada',
           formatSharedOccupantsSummary(entry),
           occupied,
-          table.capacity,
+          cap,
           remaining,
           TAG_LABELS[entry.tag],
           entry.notes,
@@ -68,8 +73,8 @@ export function exportToCSV(assignments: AssignmentsMap): void {
           'Libre',
           '',
           0,
-          table.capacity,
-          table.capacity,
+          cap,
+          cap,
           '',
           '',
         ]
@@ -97,10 +102,15 @@ export function exportToBackupJSON(assignments: AssignmentsMap): void {
 }
 
 export async function exportToStandaloneHTML(
-  assignments: AssignmentsMap
+  assignments: AssignmentsMap,
+  tableCapacities?: Record<string, number>
 ): Promise<void> {
   const safeInitialData = JSON.stringify(assignments).replace(/</g, '\\u003c');
-  const safeTables = JSON.stringify(SALON_TABLES).replace(/</g, '\\u003c');
+  const effectiveTables = SALON_TABLES.map((t) => ({
+    ...t,
+    capacity: getTableCapacity(t.tableId, tableCapacities),
+  }));
+  const safeTables = JSON.stringify(effectiveTables).replace(/</g, '\\u003c');
 
   const html = `<!DOCTYPE html>
 <html lang="es">

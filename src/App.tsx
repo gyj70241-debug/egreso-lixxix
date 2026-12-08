@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Lock, Upload } from 'lucide-react';
 import {
   ActiveView,
@@ -26,6 +26,7 @@ import { ToastBanner } from './components/ToastBanner';
 export default function App() {
   const {
     assignments,
+    tableCapacities,
     toldoStats,
     totals,
     loading,
@@ -34,8 +35,11 @@ export default function App() {
     importableLocalCount,
     showToast,
     dismissToast,
+    setTableCapacity,
     addBookingToTable,
     updateBookingAtIndex,
+    reorderBookingInTable,
+    moveBookingToTable,
     removeBookingAtIndex,
     freeTable,
     clearAllAssignments,
@@ -70,17 +74,31 @@ export default function App() {
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [sourceModalOpen, setSourceModalOpen] = useState(false);
   const [bgError, setBgError] = useState(false);
+  const bgVideoRef = useRef<HTMLVideoElement>(null);
   const [pendingFocusToldoId, setPendingFocusToldoId] = useState<number | null>(
     null
   );
+  const [isCroquisFullscreen, setIsCroquisFullscreen] = useState(false);
+
+  useEffect(() => {
+    const video = bgVideoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.volume = 0;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {});
+    }
+  }, []);
 
   const handleExportHTML = async () => {
-    await exportToStandaloneHTML(assignments);
+    await exportToStandaloneHTML(assignments, tableCapacities);
     showToast('Descargado archivo HTML único (plano-de-gala-salon-dorado.html)');
   };
 
   const handleExportCSV = () => {
-    exportToCSV(assignments);
+    exportToCSV(assignments, tableCapacities);
     showToast('Exportado listado CSV (distribucion-mesas-salon-dorado.csv)');
   };
 
@@ -107,8 +125,13 @@ export default function App() {
     ? assignments[selectedTable.tableId]
     : undefined;
 
-  const canAddBooking = isAdminUnlocked || !reservationsLocked;
-  const canEditExisting = isAdminUnlocked || !editRequiresAdmin;
+  const isHonorDirectEditable =
+    selectedTable?.tableId === 'testera-a' ||
+    selectedTable?.tableId === 'mesa-b';
+  const canAddBooking =
+    isAdminUnlocked || !reservationsLocked || isHonorDirectEditable;
+  const canEditExisting =
+    isAdminUnlocked || !editRequiresAdmin || isHonorDirectEditable;
 
   const addLockReason = !canAddBooking
     ? 'Las reservas nuevas están cerradas temporalmente por la organización. Solo el Panel de Control puede asignar o completar mesas.'
@@ -130,31 +153,39 @@ export default function App() {
         className="fixed inset-0 z-0 overflow-hidden pointer-events-none no-print bg-[#0A0907]"
       >
         {!bgError ? (
-          <img
-            src="/assets/aistudio/image_c6db970a.png"
-            alt=""
-            referrerPolicy="no-referrer"
+          <video
+            ref={bgVideoRef}
+            src="/assets/aistudio/Creating_institutional_app_video__d54c0d08_c0b1453a.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            disablePictureInPicture
             onError={() => setBgError(true)}
-            className="w-full h-full object-cover object-[48%_46%] scale-[1.13] opacity-90 contrast-[1.12] saturate-[1.12]"
+            className="w-full h-full object-cover object-[50%_42%] scale-[1.04] opacity-78 sepia-[0.18] saturate-[0.82] contrast-[1.06] brightness-[0.88]"
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-[#16130E] via-[#0F0D0A] to-[#1A150D]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#080705]/42 via-[#0A0806]/22 to-[#070604]/50" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_42%,rgba(6,5,4,0.58)_100%)]" />
+        <div className="absolute inset-0 bg-[#120F0A]/20" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0907]/52 via-[#0E0B07]/16 to-[#070604]/55" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,180,94,0.05)_0%,rgba(10,9,7,0.30)_78%,rgba(6,5,4,0.62)_100%)]" />
       </div>
 
-      <TopBar
-        activeView={activeView}
-        onChangeView={setActiveView}
-        onExportHTML={handleExportHTML}
-        onExportCSV={handleExportCSV}
-        onPrint={handlePrint}
-        onOpenSourceExport={() => setSourceModalOpen(true)}
-      />
+      {!(activeView === 'croquis' && isCroquisFullscreen) && (
+        <TopBar
+          activeView={activeView}
+          onChangeView={setActiveView}
+          onExportHTML={handleExportHTML}
+          onExportCSV={handleExportCSV}
+          onPrint={handlePrint}
+          onOpenSourceExport={() => setSourceModalOpen(true)}
+        />
+      )}
 
       <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-8 print:max-w-none print:p-0 print:m-0">
-        {isAdminUnlocked && activeView !== 'control' && (
+        {!(activeView === 'croquis' && isCroquisFullscreen) && isAdminUnlocked && activeView !== 'control' && (
           <div className="mb-4 bg-[#0A0B0A]/85 backdrop-blur-sm border border-[#D4B45E]/60 rounded-xl px-4 py-2.5 text-xs text-[#F3EFE6] flex flex-wrap items-center justify-between gap-3 no-print">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-semibold text-[#F1D68A]">
@@ -178,7 +209,7 @@ export default function App() {
           </div>
         )}
 
-        {eventNotice && activeView !== 'control' && (
+        {!(activeView === 'croquis' && isCroquisFullscreen) && eventNotice && activeView !== 'control' && (
           <div className="mb-4 bg-[#0A0B0A]/82 backdrop-blur-sm border border-[#D4B45E]/60 rounded-xl px-4 py-3 text-xs sm:text-sm text-[#FBF9F5] flex flex-wrap items-center justify-between gap-2 shadow-md no-print">
             <span>{eventNotice}</span>
             {reservationsLocked && (
@@ -189,7 +220,7 @@ export default function App() {
           </div>
         )}
 
-        {importableLocalCount > 0 && (
+        {!(activeView === 'croquis' && isCroquisFullscreen) && importableLocalCount > 0 && (
           <div className="mb-4 bg-[#0A0B0A]/80 backdrop-blur-sm border border-[#C9A959]/45 rounded-xl px-4 py-2.5 text-xs text-[#F3EFE6] flex flex-wrap items-center justify-between gap-3 no-print">
             <span>
               Se encontraron{' '}
@@ -221,18 +252,21 @@ export default function App() {
             {activeView === 'croquis' && (
               <CroquisView
                 assignments={assignments}
+                tableCapacities={tableCapacities}
                 toldoStats={toldoStats}
                 totals={totals}
                 onSelectTable={setSelectedTable}
                 onPrint={handlePrint}
                 initialFocusToldoId={pendingFocusToldoId}
                 onClearInitialFocus={() => setPendingFocusToldoId(null)}
+                onFullscreenChange={setIsCroquisFullscreen}
               />
             )}
 
             {activeView === 'invitados' && (
               <GuestsListView
                 assignments={assignments}
+                tableCapacities={tableCapacities}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
                 statusFilter={statusFilter}
@@ -257,6 +291,7 @@ export default function App() {
             {activeView === 'control' && (
               <ControlPanelView
                 assignments={assignments}
+                tableCapacities={tableCapacities}
                 toldoStats={toldoStats}
                 totals={totals}
                 savingTables={saving}
@@ -286,25 +321,40 @@ export default function App() {
         )}
       </main>
 
-      <footer className="relative z-10 bg-[#0A0B0A]/80 backdrop-blur-sm border-t border-[#C9A959]/35 py-5 mt-8 no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#F3EFE6]/80">
-          <span>
-            Plano de Gala · Salón Dorado (Testera A, Mesa B y Mesas 1 a 21)
-          </span>
-          <span>Promoción DLXXIX de la ECEME · 2026</span>
-        </div>
-      </footer>
+      {!(activeView === 'croquis' && isCroquisFullscreen) && (
+        <footer className="relative z-10 bg-[#0A0B0A]/80 backdrop-blur-sm border-t border-[#C9A959]/35 py-5 mt-8 no-print">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#F3EFE6]/80">
+            <span>
+              Plano de Gala · Salón Dorado (Testera A, Mesa B y Mesas 1 a 21)
+            </span>
+            <span>Promoción DLXXIX de la ECEME · 2026</span>
+          </div>
+        </footer>
+      )}
 
       <AssignmentModal
         selection={selectedTable}
         existing={selectedExisting}
+        assignments={assignments}
+        tableCapacities={tableCapacities}
         canAddBooking={canAddBooking}
         canEditExisting={canEditExisting}
         addLockReason={addLockReason}
         editLockReason={editLockReason}
         saving={saving}
         onClose={() => setSelectedTable(null)}
+        onSelectTable={setSelectedTable}
         onOpenControlPanel={() => setActiveView('control')}
+        onSetTableCapacity={async (nextCapacity) => {
+          if (!selectedTable || !canEditExisting) {
+            return { ok: false, error: 'Requiere desbloquear Panel de Control.' };
+          }
+          return await setTableCapacity(
+            selectedTable.tableId,
+            nextCapacity,
+            `${selectedTable.toldoName} · ${selectedLabel}`
+          );
+        }}
         onAddBooking={async (booking) => {
           if (!selectedTable || !canAddBooking) {
             return { ok: false, error: 'Las reservas están bloqueadas.' };
@@ -324,6 +374,25 @@ export default function App() {
             index,
             booking,
             `${selectedTable.toldoName} · ${selectedLabel}`
+          );
+        }}
+        onReorderBooking={async (fromIndex, toIndex) => {
+          if (!selectedTable || !canEditExisting) return false;
+          return await reorderBookingInTable(
+            selectedTable.tableId,
+            fromIndex,
+            toIndex,
+            `${selectedTable.toldoName} · ${selectedLabel}`
+          );
+        }}
+        onMoveBookingToTable={async (bookingIndex, targetTableId) => {
+          if (!selectedTable || !canEditExisting) {
+            return { ok: false, error: 'Requiere desbloquear Panel de Control.' };
+          }
+          return await moveBookingToTable(
+            selectedTable.tableId,
+            bookingIndex,
+            targetTableId
           );
         }}
         onRemoveBooking={async (index) => {

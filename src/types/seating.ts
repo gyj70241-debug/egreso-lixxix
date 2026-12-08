@@ -65,7 +65,7 @@ export interface TableSelection {
 export const SEATS_PER_TABLE = 10;
 export const DEFAULT_SEATS_PER_TABLE = SEATS_PER_TABLE;
 export const MIN_SEATS_PER_TABLE = 1;
-export const MAX_SEATS_PER_TABLE = 11;
+export const MAX_SEATS_PER_TABLE = 20;
 export const MAX_GUEST_NAME_LENGTH = 140;
 export const MAX_COMBINED_GUEST_NAME_LENGTH = 800;
 export const MAX_NOTES_LENGTH = 400;
@@ -126,8 +126,16 @@ export function getTableDefinition(tableId: string): SalonTableDefinition | unde
   return SALON_TABLE_MAP[tableId];
 }
 
-export function getTableCapacity(tableId: string): number {
-  return SALON_TABLE_MAP[tableId]?.capacity ?? SEATS_PER_TABLE;
+export function getTableCapacity(
+  tableId: string,
+  customCapacities?: Record<string, number>
+): number {
+  const base = SALON_TABLE_MAP[tableId]?.capacity ?? SEATS_PER_TABLE;
+  const custom = customCapacities?.[tableId];
+  if (typeof custom === 'number' && Number.isFinite(custom)) {
+    return Math.min(MAX_SEATS_PER_TABLE, Math.max(MIN_SEATS_PER_TABLE, Math.round(custom)));
+  }
+  return base;
 }
 
 export function getTableDisplayName(tableId: string): string {

@@ -10,11 +10,13 @@ import {
   formatRemainingSeats,
   getRemainingSeats,
   getTableBookings,
+  getTableCapacity,
   hasVipOrHonorBooking,
 } from '../types/seating';
 
 interface GuestsListViewProps {
   assignments: AssignmentsMap;
+  tableCapacities?: Record<string, number>;
   searchQuery: string;
   onSearchChange: (value: string) => void;
   statusFilter: StatusFilter;
@@ -38,6 +40,7 @@ type SortKey = 'toldo' | 'guestName' | 'guestsCount' | 'remaining' | 'tag';
 
 export function GuestsListView({
   assignments,
+  tableCapacities,
   searchQuery,
   onSearchChange,
   statusFilter,
@@ -60,13 +63,13 @@ export function GuestsListView({
           toldoName: table.sectionName,
           tableNumber: table.tableNumber,
           tableLabel: table.label,
-          capacity: table.capacity,
+          capacity: getTableCapacity(table.tableId, tableCapacities),
           assignment,
         });
       }
     });
     return rows;
-  }, [assignments]);
+  }, [assignments, tableCapacities]);
 
   const filteredAndSortedRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

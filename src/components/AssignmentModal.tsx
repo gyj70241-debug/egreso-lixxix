@@ -1,8 +1,25 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { Lock, Pencil, Trash2, UserPlus, X } from 'lucide-react';
 import {
+  ArrowDown,
+  ArrowRightLeft,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+  Minus,
+  Pencil,
+  Plus,
+  Trash2,
+  UserPlus,
+  X,
+} from 'lucide-react';
+import {
+  AssignmentsMap,
   MAX_GUEST_NAME_LENGTH,
   MAX_NOTES_LENGTH,
+  MAX_SEATS_PER_TABLE,
+  SALON_TABLE_MAP,
+  SALON_TABLES,
   TAG_LABELS,
   TableAssignment,
   TableBooking,
@@ -19,19 +36,30 @@ import {
 interface AssignmentModalProps {
   selection: TableSelection | null;
   existing?: TableAssignment;
+  assignments?: AssignmentsMap;
+  tableCapacities?: Record<string, number>;
   canAddBooking: boolean;
   canEditExisting: boolean;
   addLockReason?: string | null;
   editLockReason?: string | null;
   saving?: boolean;
   onClose: () => void;
+  onSelectTable?: (selection: TableSelection) => void;
   onOpenControlPanel?: () => void;
+  onSetTableCapacity?: (
+    nextCapacity: number
+  ) => Promise<{ ok: boolean; error?: string }>;
   onAddBooking: (
     booking: TableBooking
   ) => Promise<{ ok: boolean; error?: string }>;
   onUpdateBooking: (
     index: number,
     booking: TableBooking
+  ) => Promise<{ ok: boolean; error?: string }>;
+  onReorderBooking?: (fromIndex: number, toIndex: number) => Promise<boolean>;
+  onMoveBookingToTable?: (
+    bookingIndex: number,
+    targetTableId: string
   ) => Promise<{ ok: boolean; error?: string }>;
   onRemoveBooking: (index: number) => Promise<void>;
   onFreeAll: () => Promise<void>;
@@ -42,41 +70,30 @@ const TAG_OPTIONS: TableTag[] = ['estandar', 'vip', 'familia', 'honor'];
 export function AssignmentModal({
   selection,
   existing,
+  assignments = {},
+  tableCapacities,
   canAddBooking,
   canEditExisting,
   addLockReason = null,
   editLockReason = null,
   saving = false,
   onClose,
+  onSelectTable,
   onOpenControlPanel,
+  onSetTableCapacity,
   onAddBooking,
   onUpdateBooking,
+  onReorderBooking,
+  onMoveBookingToTable,
   onRemoveBooking,
   onFreeAll,
 }: AssignmentModalProps) {
   const capacity = selection
-    ? selection.capacity ?? getTableCapacity(selection.tableId)
+    ? getTableCapacity(selection.tableId, tableCapacities)
     : 10;
   const tableLabel = selection
     ? selection.tableLabel ?? getTableDisplayName(selection.tableId)
     : '';
-
-  const previewChairs = useMemo(
-    () =>
-      Array.from({ length: capacity }, (_, idx) => {
-        const angleDeg = idx * (360 / capacity) - 90;
-        const angleRad = (angleDeg * Math.PI) / 180;
-        const cx = Number((88 + 68 * Math.cos(angleRad)).toFixed(2));
-        const cy = Number((88 + 68 * Math.sin(angleRad)).toFixed(2));
-        return {
-          chairNumber: idx + 1,
-          cx,
-          cy,
-          rotation: angleDeg + 90,
-        };
-      }),
-    [capacity]
-  );
 
   const bookings = getTableBookings(existing);
   const currentTotalOccupied = bookings.reduce(
@@ -86,6 +103,9 @@ export function AssignmentModal({
   const currentRemaining = getRemainingSeats(currentTotalOccupied, capacity);
 
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [movingIndex, setMovingIndex] = useState<number | null>(null);
+  const [moveTargetId, setMoveTargetId] = useState<string>('mesa-b');
+  const [addingBeyondCapacity, setAddingBeyondCapacity] = useState(false);
   const [guestName, setGuestName] = useState('');
   const [selectedChairs, setSelectedChairs] = useState<number | null>(null);
   const [tag, setTag] = useState<TableTag>('estandar');
@@ -94,13 +114,29 @@ export function AssignmentModal({
   const [chairsError, setChairsError] = useState('');
   const [submitError, setSubmitError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const currentTableIdx = useMemo(() => {
+    if (!selection) return -1;
+    return SALON_TABLES.findIndex((t) => t.tableId === selection.tableId);
+  }, [selection]);
+
+  const defaultNextTableId = useMemo(() => {
+    if (currentTableIdx >= 0 && currentTableIdx < SALON_TABLES.length - 1) {
+      return SALON_TABLES[currentTableIdx + 1].tableId;
+    }
+    return SALON_TABLES[0]?.tableId ?? 'mesa-b';
+  }, [currentTableIdx]);
 
   useEffect(() => {
     if (!selection) return;
     setEditingIndex(null);
+    setMovingIndex(null);
+    setMoveTargetId(defaultNextTableId);
+    setAddingBeyondCapacity(false);
     setGuestName('');
     setSelectedChairs(null);
-    setTag('estandar');
+    setTag(selection.tableId === 'testera-a' || selection.tableId === 'mesa-b' ? 'honor' : 'estandar');
     setNotes('');
     setNameError('');
     setChairsError('');
@@ -110,7 +146,7 @@ export function AssignmentModal({
       inputRef.current?.focus();
     }, 25);
     return () => window.clearTimeout(timer);
-  }, [selection]);
+  }, [selection, defaultNextTableId]);
 
   useEffect(() => {
     if (editingIndex !== null && editingIndex >= bookings.length) {
@@ -120,7 +156,10 @@ export function AssignmentModal({
       setTag('estandar');
       setNotes('');
     }
-  }, [bookings.length, editingIndex]);
+    if (movingIndex !== null && movingIndex >= bookings.length) {
+      setMovingIndex(null);
+    }
+  }, [bookings.length, editingIndex, movingIndex]);
 
   useEffect(() => {
     if (!selection) return;
@@ -145,7 +184,15 @@ export function AssignmentModal({
       )
     : currentTotalOccupied;
 
-  const maxSelectableChairs = Math.max(0, capacity - lockedSeatsFromOthers);
+  const baseCapacity = SALON_TABLE_MAP[selection.tableId]?.capacity ?? 10;
+  const maxSelectableChairs = Math.max(
+    0,
+    (isEditing || addingBeyondCapacity ? MAX_SEATS_PER_TABLE : capacity) -
+      lockedSeatsFromOthers
+  );
+  const canIncreaseCapacity = capacity < MAX_SEATS_PER_TABLE;
+  const canDecreaseCapacity = capacity > Math.max(baseCapacity, currentTotalOccupied);
+
   const effectiveSelected =
     selectedChairs !== null
       ? Math.min(maxSelectableChairs, Math.max(1, selectedChairs))
@@ -153,14 +200,33 @@ export function AssignmentModal({
 
   const previewTotalAfter =
     lockedSeatsFromOthers + (effectiveSelected ?? 0);
+  const previewCapacityAfter = Math.max(capacity, previewTotalAfter);
   const previewRemainingAfter = Math.max(
     0,
-    capacity - previewTotalAfter
+    previewCapacityAfter - previewTotalAfter
+  );
+
+  const previewChairs = Array.from(
+    { length: previewCapacityAfter },
+    (_, idx) => {
+      const angleDeg = idx * (360 / previewCapacityAfter) - 90;
+      const angleRad = (angleDeg * Math.PI) / 180;
+      const cx = Number((88 + 68 * Math.cos(angleRad)).toFixed(2));
+      const cy = Number((88 + 68 * Math.sin(angleRad)).toFixed(2));
+      return {
+        chairNumber: idx + 1,
+        cx,
+        cy,
+        rotation: angleDeg + 90,
+      };
+    }
   );
 
   const showForm = isEditing
     ? canEditExisting
-    : canAddBooking && maxSelectableChairs > 0;
+    : canAddBooking &&
+      (currentRemaining > 0 ||
+        (addingBeyondCapacity && currentTotalOccupied < MAX_SEATS_PER_TABLE));
 
   function startEditingBooking(index: number) {
     if (!canEditExisting || saving) return;
@@ -175,9 +241,10 @@ export function AssignmentModal({
     setChairsError('');
     setSubmitError('');
     window.setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       inputRef.current?.focus();
       inputRef.current?.select();
-    }, 20);
+    }, 30);
   }
 
   function cancelEditingBooking() {
@@ -242,9 +309,48 @@ export function AssignmentModal({
 
     if (isEditing) {
       cancelEditingBooking();
+    } else if (addingBeyondCapacity) {
+      setAddingBeyondCapacity(false);
+      setGuestName('');
+      setSelectedChairs(null);
+      setNotes('');
     } else {
       onClose();
     }
+  }
+
+  function navigateToTableIndex(idx: number) {
+    if (!onSelectTable || idx < 0 || idx >= SALON_TABLES.length) return;
+    const target = SALON_TABLES[idx];
+    onSelectTable({
+      tableId: target.tableId,
+      toldoId: target.sectionId,
+      toldoName: target.sectionName,
+      tableNumber: target.tableNumber,
+      tableLabel: target.label,
+      capacity: getTableCapacity(target.tableId, tableCapacities),
+    });
+  }
+
+  function startAddingGuest() {
+    setEditingIndex(null);
+    setMovingIndex(null);
+    setAddingBeyondCapacity(true);
+    setGuestName('');
+    setSelectedChairs(1);
+    setTag(
+      selection?.tableId === 'testera-a' || selection?.tableId === 'mesa-b'
+        ? 'honor'
+        : 'estandar'
+    );
+    setNotes('');
+    setNameError('');
+    setChairsError('');
+    setSubmitError('');
+    window.setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      inputRef.current?.focus();
+    }, 30);
   }
 
   return (
@@ -288,96 +394,269 @@ export function AssignmentModal({
           </button>
         </div>
 
+        {onSelectTable && currentTableIdx >= 0 && (
+          <div className="mt-3 flex items-center justify-between gap-2 bg-[#F3EFE6]/75 border border-[#E4DCCE] rounded-lg px-2.5 py-1.5 text-xs">
+            <button
+              type="button"
+              disabled={currentTableIdx <= 0}
+              onClick={() => navigateToTableIndex(currentTableIdx - 1)}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded font-semibold text-[#1F2421] bg-white hover:bg-[#FBF9F5] border border-[#E4DCCE] disabled:opacity-40 transition-colors whitespace-nowrap"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Anterior</span>
+            </button>
+
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-mono tabular-nums font-semibold text-[#5C635E] truncate">
+                {currentTableIdx + 1}/{SALON_TABLES.length} · {tableLabel}
+              </span>
+              {selection.tableId !== 'testera-a' && (
+                <button
+                  type="button"
+                  onClick={() => navigateToTableIndex(0)}
+                  className="text-[11px] font-semibold text-[#0F6B4E] hover:underline whitespace-nowrap shrink-0"
+                >
+                  Ir a Testera A
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              disabled={currentTableIdx >= SALON_TABLES.length - 1}
+              onClick={() => navigateToTableIndex(currentTableIdx + 1)}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded font-semibold text-[#1F2421] bg-white hover:bg-[#FBF9F5] border border-[#E4DCCE] disabled:opacity-40 transition-colors whitespace-nowrap"
+            >
+              <span>Siguiente</span>
+              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {isOccupied && (
           <div className="mt-4 bg-[#FBF9F5] border border-[#E4DCCE] rounded-xl p-4">
-            <div className="flex items-center justify-between gap-2 mb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <span className="text-xs font-semibold text-[#1F2421]">
                 Invitados en esta mesa ({bookings.length})
               </span>
-              <span className="font-mono tabular-nums text-xs font-semibold text-[#0F6B4E]">
-                {currentTotalOccupied}/{capacity} ocup. ·{' '}
-                <span className="text-[#B59449]">
-                  {formatRemainingSeats(currentRemaining)}
+              <div className="flex items-center gap-2">
+                <span className="font-mono tabular-nums text-xs font-semibold text-[#0F6B4E]">
+                  {currentTotalOccupied}/{capacity} ocup. ·{' '}
+                  <span className="text-[#B59449]">
+                    {formatRemainingSeats(currentRemaining)}
+                  </span>
                 </span>
-              </span>
+                {onSetTableCapacity && canEditExisting && (
+                  <div className="inline-flex items-center bg-white border border-[#E4DCCE] rounded-md overflow-hidden">
+                    <button
+                      type="button"
+                      disabled={saving || !canDecreaseCapacity}
+                      onClick={() => void onSetTableCapacity(capacity - 1)}
+                      title="Reducir 1 silla en esta mesa"
+                      aria-label="Reducir 1 silla en esta mesa"
+                      className="px-1.5 py-1 text-[#5C635E] hover:text-[#1F2421] hover:bg-[#F3EFE6] disabled:opacity-35 transition-colors"
+                    >
+                      <Minus className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving || !canIncreaseCapacity}
+                      onClick={() => void onSetTableCapacity(capacity + 1)}
+                      title="Aumentar 1 silla en esta mesa"
+                      aria-label="Aumentar 1 silla en esta mesa"
+                      className="px-1.5 py-1 text-[#0F6B4E] hover:bg-[#0F6B4E]/10 disabled:opacity-35 border-l border-[#E4DCCE] transition-colors"
+                    >
+                      <Plus className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="divide-y divide-[#E4DCCE]/80 bg-white border border-[#E4DCCE] rounded-lg overflow-hidden">
               {bookings.map((item, idx) => {
                 const isBeingEdited = editingIndex === idx;
+                const isBeingMoved = movingIndex === idx;
                 const isVip = item.tag === 'vip' || item.tag === 'honor';
                 return (
                   <div
                     key={`${item.guestName}-${idx}`}
-                    className={`px-3 py-2.5 flex items-center justify-between gap-2.5 text-xs ${
-                      isBeingEdited ? 'bg-[#F3EFE6]' : 'bg-white'
+                    className={`px-3 py-2.5 text-xs ${
+                      isBeingEdited || isBeingMoved ? 'bg-[#F3EFE6]' : 'bg-white'
                     }`}
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-semibold text-[#1F2421] truncate">
-                          {item.guestName}
-                        </span>
-                        <span className="font-mono tabular-nums font-semibold text-[#0F6B4E]">
-                          · {item.guestsCount}{' '}
-                          {item.guestsCount === 1 ? 'silla' : 'sillas'}
-                        </span>
-                        {item.tag !== 'estandar' && (
-                          <span
-                            className={`font-medium ${
-                              isVip ? 'text-[#B59449]' : 'text-[#5C635E]'
-                            }`}
-                          >
-                            · {TAG_LABELS[item.tag]}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-mono tabular-nums text-[11px] font-bold text-[#B59449] shrink-0">
+                            {idx + 1}.
                           </span>
+                          <span className="font-semibold text-[#1F2421] truncate">
+                            {item.guestName}
+                          </span>
+                          <span className="font-mono tabular-nums font-semibold text-[#0F6B4E]">
+                            · {item.guestsCount}{' '}
+                            {item.guestsCount === 1 ? 'silla' : 'sillas'}
+                          </span>
+                          {item.tag !== 'estandar' && (
+                            <span
+                              className={`font-medium ${
+                                isVip ? 'text-[#B59449]' : 'text-[#5C635E]'
+                              }`}
+                            >
+                              · {TAG_LABELS[item.tag]}
+                            </span>
+                          )}
+                        </div>
+                        {item.notes && (
+                          <p className="text-[11px] text-[#5C635E] truncate mt-0.5">
+                            {item.notes}
+                          </p>
                         )}
                       </div>
-                      {item.notes && (
-                        <p className="text-[11px] text-[#5C635E] truncate mt-0.5">
-                          {item.notes}
-                        </p>
+
+                      {canEditExisting ? (
+                        <div className="flex items-center gap-1 shrink-0">
+                          {onReorderBooking && bookings.length > 1 && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={saving || idx === 0}
+                                onClick={() => void onReorderBooking(idx, idx - 1)}
+                                title="Subir un lugar en la mesa"
+                                aria-label={`Subir a ${item.guestName}`}
+                                className="p-1 rounded text-[#5C635E] hover:text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE] disabled:opacity-35 transition-colors"
+                              >
+                                <ArrowUp className="w-3 h-3" aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={saving || idx === bookings.length - 1}
+                                onClick={() => void onReorderBooking(idx, idx + 1)}
+                                title="Bajar un lugar en la mesa"
+                                aria-label={`Bajar a ${item.guestName}`}
+                                className="p-1 rounded text-[#5C635E] hover:text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE] disabled:opacity-35 transition-colors"
+                              >
+                                <ArrowDown className="w-3 h-3" aria-hidden="true" />
+                              </button>
+                            </>
+                          )}
+                          {onMoveBookingToTable && (
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => {
+                                if (isBeingMoved) {
+                                  setMovingIndex(null);
+                                } else {
+                                  setEditingIndex(null);
+                                  setMovingIndex(idx);
+                                  setMoveTargetId(defaultNextTableId);
+                                }
+                              }}
+                              title="Recorrer o pasar a otra mesa"
+                              aria-label={`Pasar a ${item.guestName} a otra mesa`}
+                              className={`inline-flex items-center gap-1 px-1.5 py-1 rounded font-semibold transition-colors ${
+                                isBeingMoved
+                                  ? 'bg-[#0F6B4E] text-white'
+                                  : 'text-[#0F6B4E] bg-[#0F6B4E]/10 hover:bg-[#0F6B4E]/20'
+                              }`}
+                            >
+                              <ArrowRightLeft className="w-3 h-3" aria-hidden="true" />
+                              <span className="hidden sm:inline">Pasar</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => {
+                              setMovingIndex(null);
+                              if (isBeingEdited) {
+                                cancelEditingBooking();
+                              } else {
+                                startEditingBooking(idx);
+                              }
+                            }}
+                            aria-label={`Editar reserva de ${item.guestName}`}
+                            className={`inline-flex items-center gap-1 px-2 py-1 rounded font-semibold transition-colors ${
+                              isBeingEdited
+                                ? 'bg-[#0F6B4E] text-white'
+                                : 'text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE]'
+                            }`}
+                          >
+                            <Pencil className="w-3 h-3" aria-hidden="true" />
+                            <span>{isBeingEdited ? 'Editando' : 'Editar'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => void onRemoveBooking(idx)}
+                            aria-label={`Quitar a ${item.guestName} de esta mesa`}
+                            className="inline-flex items-center gap-1 px-1.5 py-1 rounded font-semibold text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-50 transition-colors"
+                          >
+                            <Trash2 className="w-3 h-3" aria-hidden="true" />
+                            <span className="hidden sm:inline">Quitar</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <span
+                          title="Protegida por contraseña de administrador"
+                          className="inline-flex items-center gap-1 text-[11px] text-[#5C635E] shrink-0"
+                        >
+                          <Lock className="w-3 h-3 text-[#B59449]" aria-hidden="true" />
+                          <span>Protegida</span>
+                        </span>
                       )}
                     </div>
 
-                    {canEditExisting ? (
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() =>
-                            isBeingEdited
-                              ? cancelEditingBooking()
-                              : startEditingBooking(idx)
-                          }
-                          aria-label={`Editar reserva de ${item.guestName}`}
-                          className={`inline-flex items-center gap-1 px-2 py-1 rounded font-semibold transition-colors ${
-                            isBeingEdited
-                              ? 'bg-[#0F6B4E] text-white'
-                              : 'text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE]'
-                          }`}
-                        >
-                          <Pencil className="w-3 h-3" aria-hidden="true" />
-                          <span>{isBeingEdited ? 'Editando' : 'Editar'}</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => void onRemoveBooking(idx)}
-                          aria-label={`Quitar a ${item.guestName} de esta mesa`}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded font-semibold text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-50 transition-colors"
-                        >
-                          <Trash2 className="w-3 h-3" aria-hidden="true" />
-                          <span>Quitar</span>
-                        </button>
+                    {isBeingMoved && onMoveBookingToTable && (
+                      <div className="mt-2 pt-2 border-t border-[#E4DCCE] flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-medium text-[#1F2421]">
+                          Pasar este invitado a:
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <select
+                            value={moveTargetId}
+                            onChange={(e) => setMoveTargetId(e.target.value)}
+                            aria-label="Mesa de destino"
+                            className="px-2 py-1 text-[11px] bg-white border border-[#E4DCCE] rounded-md text-[#1F2421]"
+                          >
+                            {SALON_TABLES.filter(
+                              (t) => t.tableId !== selection.tableId
+                            ).map((t) => {
+                              const occ = assignments[t.tableId]?.guestsCount ?? 0;
+                              const cap = getTableCapacity(t.tableId, tableCapacities);
+                              return (
+                                <option key={t.tableId} value={t.tableId}>
+                                  {t.label} ({occ}/{cap})
+                                </option>
+                              );
+                            })}
+                          </select>
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={async () => {
+                              const res = await onMoveBookingToTable(idx, moveTargetId);
+                              if (res.ok) {
+                                setMovingIndex(null);
+                              } else if (res.error) {
+                                setSubmitError(res.error);
+                              }
+                            }}
+                            className="px-2.5 py-1 text-[11px] font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] rounded-md transition-colors whitespace-nowrap"
+                          >
+                            Mover
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setMovingIndex(null)}
+                            className="px-2 py-1 text-[11px] font-semibold text-[#5C635E] hover:text-[#1F2421]"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
                       </div>
-                    ) : (
-                      <span
-                        title="Protegida por contraseña de administrador"
-                        className="inline-flex items-center gap-1 text-[11px] text-[#5C635E] shrink-0"
-                      >
-                        <Lock className="w-3 h-3 text-[#B59449]" aria-hidden="true" />
-                        <span>Protegida</span>
-                      </span>
                     )}
                   </div>
                 );
@@ -426,40 +705,57 @@ export function AssignmentModal({
           </div>
         )}
 
-        {isOccupied && currentRemaining === 0 && !isEditing && (
-          <div className="mt-4 px-3.5 py-3 bg-[#0F6B4E]/8 border border-[#0F6B4E]/30 rounded-lg text-xs text-[#1F2421]">
-            <strong className="text-[#0F6B4E]">
-              Mesa completa ({capacity}/{capacity} sillas).
-            </strong>{' '}
-            Todas las sillas de esta mesa ya están asignadas.
-            {canEditExisting &&
-              ' Puedes editar o quitar alguna reserva arriba si necesitas ajustar cupos.'}
+        {isOccupied && currentRemaining === 0 && !isEditing && !addingBeyondCapacity && (
+          <div className="mt-4 px-3.5 py-3 bg-[#0F6B4E]/8 border border-[#0F6B4E]/30 rounded-lg text-xs text-[#1F2421] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <strong className="text-[#0F6B4E]">
+                Mesa completa ({currentTotalOccupied}/{capacity} sillas).
+              </strong>{' '}
+              {currentTotalOccupied < MAX_SEATS_PER_TABLE && canAddBooking
+                ? 'Puedes aumentar lugares e incorporar más invitados a esta mesa.'
+                : 'Se alcanzó la capacidad máxima de esta mesa.'}
+            </div>
+            {currentTotalOccupied < MAX_SEATS_PER_TABLE && canAddBooking && (
+              <button
+                type="button"
+                onClick={startAddingGuest}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              >
+                <UserPlus className="w-3.5 h-3.5 text-[#F1D68A]" aria-hidden="true" />
+                <span>Aumentar invitado</span>
+              </button>
+            )}
           </div>
         )}
 
         {showForm && (
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          <form ref={formRef} onSubmit={handleSubmit} className="mt-4 space-y-4">
             {isOccupied && (
-              <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="flex items-center justify-between gap-2 pt-1">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F6B4E]">
                   <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>
                     {isEditing
                       ? `Editando reserva de ${bookings[editingIndex].guestName}`
-                      : `Sumar invitado o acompañante (${maxSelectableChairs} ${
-                          maxSelectableChairs === 1
-                            ? 'silla libre'
-                            : 'sillas libres'
-                        })`}
+                      : addingBeyondCapacity
+                        ? `Aumentar invitado en ${tableLabel} (ampliará hasta ${MAX_SEATS_PER_TABLE} sillas)`
+                        : `Sumar invitado o acompañante (${maxSelectableChairs} ${
+                            maxSelectableChairs === 1
+                              ? 'silla libre'
+                              : 'sillas libres'
+                          })`}
                   </span>
                 </div>
-                {isEditing && (
+                {(isEditing || addingBeyondCapacity) && (
                   <button
                     type="button"
-                    onClick={cancelEditingBooking}
+                    onClick={() => {
+                      if (isEditing) cancelEditingBooking();
+                      else setAddingBeyondCapacity(false);
+                    }}
                     className="text-xs font-semibold text-[#5C635E] hover:text-[#1F2421] underline underline-offset-2"
                   >
-                    Cancelar edición
+                    {isEditing ? 'Cancelar edición' : 'Cerrar'}
                   </button>
                 )}
               </div>
@@ -502,7 +798,9 @@ export function AssignmentModal({
                 <div>
                   <span className="block text-xs font-semibold text-[#1F2421]">
                     {isOccupied && !isEditing
-                      ? `¿Cuántas de las ${maxSelectableChairs} sillas libres ocupará?`
+                      ? addingBeyondCapacity
+                        ? `¿Cuántas sillas agregarás? (1 a ${maxSelectableChairs})`
+                        : `¿Cuántas de las ${maxSelectableChairs} sillas libres ocupará?`
                       : `¿Cuántas sillas va a ocupar? (1 a ${maxSelectableChairs})`}
                   </span>
                   <span className="text-xs text-[#5C635E]">
@@ -515,12 +813,14 @@ export function AssignmentModal({
                   {effectiveSelected !== null ? (
                     <>
                       <span className="font-semibold text-[#0F6B4E]">
-                        {previewTotalAfter}/{capacity}
+                        {previewTotalAfter}/{previewCapacityAfter}
                       </span>
                       <span className="mx-1.5 text-[#C9A959]">·</span>
                       <span className="font-semibold text-[#B59449]">
                         {previewRemainingAfter === 0
-                          ? 'Mesa llena'
+                          ? previewCapacityAfter > capacity
+                            ? `Ampliará a ${previewCapacityAfter}`
+                            : 'Mesa llena'
                           : previewRemainingAfter === 1
                             ? 'sobra 1 silla'
                             : `sobran ${previewRemainingAfter}`}
@@ -538,7 +838,7 @@ export function AssignmentModal({
                     viewBox="0 0 176 176"
                     className="w-full h-full"
                     role="img"
-                    aria-label={`Vista previa de ${capacity} sillas`}
+                    aria-label={`Vista previa de ${previewCapacityAfter} sillas`}
                   >
                     <circle
                       cx="88"
@@ -555,7 +855,7 @@ export function AssignmentModal({
                       className="font-mono text-[14px] font-semibold"
                       fill={previewTotalAfter > 0 ? '#FFFFFF' : '#1F2421'}
                     >
-                      {previewTotalAfter} / {capacity}
+                      {previewTotalAfter} / {previewCapacityAfter}
                     </text>
                     <text
                       x="88"
@@ -673,23 +973,28 @@ export function AssignmentModal({
                     })}
                   </div>
 
-                  {isOccupied && !isEditing && maxSelectableChairs > 1 && (
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => handleSelectChairs(maxSelectableChairs)}
-                      className="mt-2.5 w-full py-1.5 px-3 text-xs font-semibold text-[#0F6B4E] bg-[#0F6B4E]/10 hover:bg-[#0F6B4E]/18 border border-[#0F6B4E]/30 rounded-lg transition-colors"
-                    >
-                      Completar mesa con las {maxSelectableChairs} sillas
-                      restantes
-                    </button>
-                  )}
+                  {!addingBeyondCapacity &&
+                    isOccupied &&
+                    !isEditing &&
+                    maxSelectableChairs > 1 && (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => handleSelectChairs(maxSelectableChairs)}
+                        className="mt-2.5 w-full py-1.5 px-3 text-xs font-semibold text-[#0F6B4E] bg-[#0F6B4E]/10 hover:bg-[#0F6B4E]/18 border border-[#0F6B4E]/30 rounded-lg transition-colors"
+                      >
+                        Completar mesa con las {maxSelectableChairs} sillas
+                        restantes
+                      </button>
+                    )}
 
                   <p className="mt-2 text-xs text-[#5C635E]">
                     {effectiveSelected === null
                       ? `Capacidad total de esta mesa: ${capacity} sillas.`
                       : previewRemainingAfter === 0
-                        ? `La mesa quedará completa al 100% (${capacity} de ${capacity} sillas).`
+                        ? previewCapacityAfter > capacity
+                          ? `La mesa ampliará su cupo a ${previewCapacityAfter} sillas (${previewTotalAfter}/${previewCapacityAfter}).`
+                          : `La mesa quedará completa al 100% (${previewCapacityAfter} de ${previewCapacityAfter} sillas).`
                         : previewRemainingAfter === 1
                           ? 'Aún quedará 1 silla libre disponible.'
                           : `Aún quedarán ${previewRemainingAfter} sillas libres.`}
