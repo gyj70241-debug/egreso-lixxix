@@ -60,7 +60,7 @@ export function TopBar({
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-30 bg-[#0A0B0A] border-b border-[#C9A959]/55 shadow-[0_8px_28px_-14px_rgba(10,11,10,0.75)] no-print">
+    <header className="sticky top-0 z-30 bg-[#080C0A] border-b border-[#4DFFA6]/45 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.9),0_2px_20px_-6px_rgba(77,255,166,0.22)] no-print">
       <div
         aria-hidden="true"
         className="absolute inset-0 overflow-hidden pointer-events-none"
@@ -89,9 +89,9 @@ export function TopBar({
           <div className="absolute inset-0 bg-gradient-to-r from-[#0A0B0A] via-[#1B170E] to-[#0A0B0A]" />
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0B0A]/90 via-[#0A0B0A]/58 to-[#0A0B0A]/90" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0B0A]/65 via-[#0A0B0A]/30 to-[#0A0B0A]/75" />
-        <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D4B45E]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#080C0A]/92 via-[#080C0A]/60 to-[#080C0A]/92" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#080C0A]/70 via-[#080C0A]/30 to-[#080C0A]/80" />
+        <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#4DFFA6]/75 to-transparent" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 h-20 sm:h-24 flex items-center justify-between gap-6 sm:gap-8">
@@ -102,7 +102,7 @@ export function TopBar({
           className="flex items-center shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4B45E] transition-transform duration-150 hover:scale-[1.02]"
         >
           {!brandImgError ? (
-            <span className="block h-14 w-[72px] sm:h-[76px] sm:w-[98px] overflow-hidden rounded-lg border border-[#D4B45E]/75 bg-[#0E0B07] shadow-[0_4px_16px_rgba(0,0,0,0.75)]">
+            <span className="block h-14 w-[72px] sm:h-[76px] sm:w-[98px] overflow-hidden rounded-xl border border-[#4DFFA6]/65 bg-[#0B100D] shadow-[inset_0_1px_0_rgba(180,255,220,0.35),0_6px_18px_rgba(0,0,0,0.85),0_0_16px_-4px_rgba(77,255,166,0.35)]">
               <img
                 src={BRAND_IMAGE_SRC}
                 alt="Escuela de Comando y Estado Mayor del Ejército — Acto de Egreso"
@@ -112,7 +112,7 @@ export function TopBar({
               />
             </span>
           ) : (
-            <span className="font-display text-2xl sm:text-[30px] font-bold tracking-wide text-[#FBF9F5] whitespace-nowrap">
+            <span className="font-display text-2xl sm:text-[30px] font-bold tracking-wide gala-text-relief whitespace-nowrap">
               Plano de Gala
             </span>
           )}
@@ -129,17 +129,17 @@ export function TopBar({
                 key={item.id}
                 type="button"
                 onClick={() => onChangeView(item.id)}
-                className={`relative py-2.5 text-xs sm:text-sm font-semibold tracking-wide whitespace-nowrap shrink-0 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4B45E] rounded ${
+                className={`relative py-2.5 text-xs sm:text-sm font-bold tracking-wide whitespace-nowrap shrink-0 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4DFFA6] rounded ${
                   isActive
-                    ? 'text-[#F1D68A]'
-                    : 'text-[#F5F0E4]/90 hover:text-white'
+                    ? 'gala-text-phosphor-gold'
+                    : 'text-[#E8F5EE]/90 hover:text-[#4DFFA6] drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]'
                 }`}
               >
                 {item.label}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#D4B45E] shadow-[0_0_8px_rgba(212,180,94,0.65)]"
+                    className="absolute left-0 right-0 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#4DFFA6] via-[#F4FF57] to-[#4BF4FF] shadow-[0_0_12px_rgba(77,255,166,0.85)]"
                   />
                 )}
               </button>
@@ -153,9 +153,9 @@ export function TopBar({
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-[#FBF9F5] bg-[#0F6B4E] hover:bg-[#13825F] border border-[#D4B45E]/80 hover:border-[#F1D68A] shadow-[0_2px_12px_rgba(0,0,0,0.5)] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0B0A] focus-visible:ring-[#D4B45E]"
+            className="gala-btn-phosphor inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080C0A] focus-visible:ring-[#4DFFA6]"
           >
-            <Download className="w-4 h-4 shrink-0 text-[#F1D68A]" aria-hidden="true" />
+            <Download className="w-4 h-4 shrink-0 text-[#F4FF57]" aria-hidden="true" />
             <span>Exportar</span>
             <ChevronDown
               className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
@@ -168,7 +168,7 @@ export function TopBar({
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 mt-2.5 w-64 bg-white border border-[#E4DCCE] rounded-xl shadow-xl py-1.5 z-40"
+              className="gala-panel-relief absolute right-0 mt-2.5 w-68 rounded-2xl py-2 z-40"
             >
               <button
                 type="button"
@@ -177,17 +177,17 @@ export function TopBar({
                   setMenuOpen(false);
                   onExportHTML();
                 }}
-                className="w-full px-4 py-2.5 text-left hover:bg-[#FBF9F5] transition-colors flex items-start gap-3"
+                className="w-full px-4 py-2.5 text-left hover:bg-[#4DFFA6]/10 transition-colors flex items-start gap-3"
               >
                 <FileCode2
-                  className="w-4 h-4 text-[#0F6B4E] mt-0.5 shrink-0"
+                  className="w-4 h-4 text-[#4DFFA6] mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
                 <div>
-                  <div className="text-sm font-semibold text-[#1F2421] whitespace-nowrap">
+                  <div className="text-sm font-semibold text-[#F2FBF6] whitespace-nowrap">
                     Descargar HTML único
                   </div>
-                  <div className="text-xs text-[#5C635E] mt-0.5">
+                  <div className="text-xs text-[#B4CBC0] mt-0.5">
                     Archivo independiente con tus mesas actuales
                   </div>
                 </div>
@@ -200,23 +200,23 @@ export function TopBar({
                   setMenuOpen(false);
                   onExportCSV();
                 }}
-                className="w-full px-4 py-2.5 text-left hover:bg-[#FBF9F5] transition-colors flex items-start gap-3"
+                className="w-full px-4 py-2.5 text-left hover:bg-[#4DFFA6]/10 transition-colors flex items-start gap-3"
               >
                 <FileSpreadsheet
-                  className="w-4 h-4 text-[#B59449] mt-0.5 shrink-0"
+                  className="w-4 h-4 text-[#F4FF57] mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
                 <div>
-                  <div className="text-sm font-semibold text-[#1F2421] whitespace-nowrap">
+                  <div className="text-sm font-semibold text-[#F2FBF6] whitespace-nowrap">
                     Exportar CSV (Excel)
                   </div>
-                  <div className="text-xs text-[#5C635E] mt-0.5">
+                  <div className="text-xs text-[#B4CBC0] mt-0.5">
                     Listado completo de las 23 mesas
                   </div>
                 </div>
               </button>
 
-              <div className="my-1 border-t border-[#E4DCCE]" />
+              <div className="my-1 border-t border-[#4DFFA6]/20" />
 
               <button
                 type="button"
@@ -225,23 +225,23 @@ export function TopBar({
                   setMenuOpen(false);
                   onPrint();
                 }}
-                className="w-full px-4 py-2.5 text-left hover:bg-[#FBF9F5] transition-colors flex items-start gap-3"
+                className="w-full px-4 py-2.5 text-left hover:bg-[#4DFFA6]/10 transition-colors flex items-start gap-3"
               >
                 <Printer
-                  className="w-4 h-4 text-[#5C635E] mt-0.5 shrink-0"
+                  className="w-4 h-4 text-[#4BF4FF] mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
                 <div>
-                  <div className="text-sm font-semibold text-[#1F2421] whitespace-nowrap">
+                  <div className="text-sm font-semibold text-[#F2FBF6] whitespace-nowrap">
                     Imprimir croquis
                   </div>
-                  <div className="text-xs text-[#5C635E] mt-0.5">
+                  <div className="text-xs text-[#B4CBC0] mt-0.5">
                     Croquis con nombres, ocupación y totales
                   </div>
                 </div>
               </button>
 
-              <div className="my-1 border-t border-[#E4DCCE]" />
+              <div className="my-1 border-t border-[#4DFFA6]/20" />
 
               <button
                 type="button"
@@ -250,17 +250,17 @@ export function TopBar({
                   setMenuOpen(false);
                   onOpenSourceExport();
                 }}
-                className="w-full px-4 py-2.5 text-left hover:bg-[#FBF9F5] transition-colors flex items-start gap-3"
+                className="w-full px-4 py-2.5 text-left hover:bg-[#4DFFA6]/10 transition-colors flex items-start gap-3"
               >
                 <FolderArchive
-                  className="w-4 h-4 text-[#0F6B4E] mt-0.5 shrink-0"
+                  className="w-4 h-4 text-[#4DFFA6] mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
                 <div>
-                  <div className="text-sm font-semibold text-[#1F2421] whitespace-nowrap">
+                  <div className="text-sm font-semibold text-[#F2FBF6] whitespace-nowrap">
                     Extraer código completo
                   </div>
-                  <div className="text-xs text-[#5C635E] mt-0.5">
+                  <div className="text-xs text-[#B4CBC0] mt-0.5">
                     Proyecto en .zip y visor de archivos
                   </div>
                 </div>

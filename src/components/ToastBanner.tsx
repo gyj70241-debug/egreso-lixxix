@@ -14,9 +14,9 @@ export function ToastBanner({ toast, onUndo, onDismiss }: ToastBannerProps) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-5 right-5 z-[70] max-w-sm bg-[#1F2421] text-[#FBF9F5] border border-[#B59449]/40 rounded-xl shadow-xl px-4 py-3 flex items-center gap-3 no-print"
+      className="fixed bottom-5 right-5 z-[70] max-w-sm gala-panel-relief text-[#F2FBF6] rounded-xl px-4 py-3 flex items-center gap-3 no-print"
     >
-      <span className="text-xs sm:text-sm font-medium leading-snug">
+      <span className="text-xs sm:text-sm font-semibold leading-snug gala-text-phosphor-green">
         {toast.text}
       </span>
 
@@ -24,7 +24,7 @@ export function ToastBanner({ toast, onUndo, onDismiss }: ToastBannerProps) {
         <button
           type="button"
           onClick={onUndo}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#C9A959] hover:text-white bg-white/10 hover:bg-white/15 rounded-md transition-colors whitespace-nowrap shrink-0"
+          className="gala-btn-gold-3d inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-md whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Deshacer</span>
@@ -35,7 +35,7 @@ export function ToastBanner({ toast, onUndo, onDismiss }: ToastBannerProps) {
         type="button"
         onClick={onDismiss}
         aria-label="Cerrar notificación"
-        className="p-1 text-[#F3EFE6]/70 hover:text-white rounded transition-colors shrink-0"
+        className="p-1 text-[#B4CBC0] hover:text-[#4BF4FF] rounded transition-colors shrink-0"
       >
         <X className="w-3.5 h-3.5" aria-hidden="true" />
       </button>

@@ -35,17 +35,17 @@ export function ConfirmResetModal({
       aria-labelledby="reset-modal-title"
     >
       <div
-        className="absolute inset-0 bg-[#1F2421]/50 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[#050807]/75 backdrop-blur-xs"
         onClick={() => {
           if (!saving) onCancel();
         }}
       />
 
-      <div className="relative bg-white border border-[#E4DCCE] rounded-2xl shadow-2xl w-full max-w-sm p-6">
+      <div className="relative gala-panel-relief rounded-2xl w-full max-w-sm p-6 text-[#F2FBF6]">
         <div className="flex items-start justify-between gap-4">
           <h2
             id="reset-modal-title"
-            className="font-display text-2xl font-bold text-[#1F2421]"
+            className="font-display text-2xl font-bold gala-text-relief"
           >
             Limpiar todas las mesas
           </h2>
@@ -54,15 +54,15 @@ export function ConfirmResetModal({
             disabled={saving}
             onClick={onCancel}
             aria-label="Cerrar confirmación"
-            className="p-1.5 text-[#5C635E] hover:text-[#1F2421] hover:bg-[#F3EFE6] disabled:opacity-40 rounded-lg transition-colors"
+            className="gala-btn-3d p-1.5 text-[#B4CBC0] hover:text-[#4BF4FF] bg-[#16201B] border border-[#4DFFA6]/25 disabled:opacity-40 rounded-lg"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <p className="mt-3 text-sm text-[#5C635E] leading-relaxed">
+        <p className="mt-3 text-sm text-[#CBE2D6] leading-relaxed">
           Se liberarán las{' '}
-          <strong className="font-mono tabular-nums text-[#1F2421]">
+          <strong className="font-mono tabular-nums gala-text-phosphor-gold">
             {occupiedCount}
           </strong>{' '}
           {occupiedCount === 1 ? 'mesa asignada' : 'mesas asignadas'}. Podrás
@@ -74,7 +74,7 @@ export function ConfirmResetModal({
             type="button"
             disabled={saving}
             onClick={onCancel}
-            className="px-4 py-2 text-xs font-semibold text-[#5C635E] hover:text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE]/60 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap"
+            className="gala-btn-3d px-4 py-2 text-xs font-semibold text-[#D4E8DD] hover:text-white bg-[#18221D] border border-[#4DFFA6]/25 disabled:opacity-40 rounded-lg whitespace-nowrap"
           >
             Cancelar
           </button>
@@ -82,7 +82,7 @@ export function ConfirmResetModal({
             type="button"
             disabled={saving}
             onClick={onConfirm}
-            className="px-4 py-2 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap"
+            className="gala-btn-3d px-4 py-2 text-xs font-bold text-white bg-gradient-to-b from-[#FF3B6B] to-[#C81D4E] border border-[#FF85A6]/80 shadow-[inset_0_1px_0_rgba(255,205,218,0.45),0_3px_0_#5C0921,0_0_18px_-4px_rgba(255,59,107,0.6)] disabled:opacity-50 rounded-lg whitespace-nowrap"
           >
             {saving ? 'Liberando...' : 'Liberar todo'}
           </button>

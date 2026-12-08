@@ -361,20 +361,20 @@ export function AssignmentModal({
       aria-labelledby="assignment-modal-title"
     >
       <div
-        className="fixed inset-0 bg-[#1F2421]/55 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-[#050807]/72 backdrop-blur-[3px] transition-opacity"
         onClick={onClose}
       />
 
-      <div className="relative bg-white border border-[#E4DCCE] rounded-2xl shadow-2xl w-full max-w-lg p-5 sm:p-6 my-auto max-h-[92vh] overflow-y-auto">
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E4DCCE]">
+      <div className="relative gala-panel-relief rounded-2xl w-full max-w-lg p-5 sm:p-6 my-auto max-h-[92vh] overflow-y-auto text-[#F2FBF6]">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#4DFFA6]/25">
           <div>
-            <p className="font-mono tabular-nums text-xs text-[#B59449] font-medium">
+            <p className="font-mono tabular-nums text-xs font-semibold gala-text-phosphor-gold">
               {selection.toldoName} · {tableLabel} · {currentTotalOccupied}/
               {capacity} sillas ocupadas
             </p>
             <h2
               id="assignment-modal-title"
-              className="font-display text-2xl font-bold text-[#1F2421] mt-0.5"
+              className="font-display text-2xl sm:text-3xl font-bold gala-text-relief mt-0.5"
             >
               {!isOccupied
                 ? 'Reservar mesa'
@@ -388,33 +388,33 @@ export function AssignmentModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar ventana"
-            className="p-2 -mr-1 -mt-1 text-[#5C635E] hover:text-[#1F2421] hover:bg-[#F3EFE6] rounded-lg transition-colors"
+            className="gala-btn-3d p-2 -mr-1 -mt-1 text-[#B4CBC0] hover:text-[#4BF4FF] bg-[#16201B] border border-[#4DFFA6]/30 rounded-lg"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {onSelectTable && currentTableIdx >= 0 && (
-          <div className="mt-3 flex items-center justify-between gap-2 bg-[#F3EFE6]/75 border border-[#E4DCCE] rounded-lg px-2.5 py-1.5 text-xs">
+          <div className="mt-3 flex items-center justify-between gap-2 gala-subpanel-relief rounded-xl px-2.5 py-2 text-xs">
             <button
               type="button"
               disabled={currentTableIdx <= 0}
               onClick={() => navigateToTableIndex(currentTableIdx - 1)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded font-semibold text-[#1F2421] bg-white hover:bg-[#FBF9F5] border border-[#E4DCCE] disabled:opacity-40 transition-colors whitespace-nowrap"
+              className="gala-btn-3d inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold text-[#F2FBF6] bg-[#17231E] hover:bg-[#1E2E27] border border-[#4DFFA6]/30 disabled:opacity-35 whitespace-nowrap"
             >
-              <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <ChevronLeft className="w-3.5 h-3.5 text-[#4DFFA6]" aria-hidden="true" />
               <span>Anterior</span>
             </button>
 
             <div className="flex items-center gap-2 min-w-0">
-              <span className="font-mono tabular-nums font-semibold text-[#5C635E] truncate">
+              <span className="font-mono tabular-nums font-bold gala-text-phosphor-cyan truncate">
                 {currentTableIdx + 1}/{SALON_TABLES.length} · {tableLabel}
               </span>
               {selection.tableId !== 'testera-a' && (
                 <button
                   type="button"
                   onClick={() => navigateToTableIndex(0)}
-                  className="text-[11px] font-semibold text-[#0F6B4E] hover:underline whitespace-nowrap shrink-0"
+                  className="text-[11px] font-bold gala-text-phosphor-gold hover:underline underline-offset-2 whitespace-nowrap shrink-0"
                 >
                   Ir a Testera A
                 </button>
@@ -425,36 +425,36 @@ export function AssignmentModal({
               type="button"
               disabled={currentTableIdx >= SALON_TABLES.length - 1}
               onClick={() => navigateToTableIndex(currentTableIdx + 1)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded font-semibold text-[#1F2421] bg-white hover:bg-[#FBF9F5] border border-[#E4DCCE] disabled:opacity-40 transition-colors whitespace-nowrap"
+              className="gala-btn-3d inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold text-[#F2FBF6] bg-[#17231E] hover:bg-[#1E2E27] border border-[#4DFFA6]/30 disabled:opacity-35 whitespace-nowrap"
             >
               <span>Siguiente</span>
-              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#4DFFA6]" aria-hidden="true" />
             </button>
           </div>
         )}
 
         {isOccupied && (
-          <div className="mt-4 bg-[#FBF9F5] border border-[#E4DCCE] rounded-xl p-4">
+          <div className="mt-4 gala-subpanel-relief rounded-xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <span className="text-xs font-semibold text-[#1F2421]">
+              <span className="text-xs font-bold text-[#F2FBF6] tracking-wide">
                 Invitados en esta mesa ({bookings.length})
               </span>
               <div className="flex items-center gap-2">
-                <span className="font-mono tabular-nums text-xs font-semibold text-[#0F6B4E]">
+                <span className="font-mono tabular-nums text-xs font-bold gala-text-phosphor-green">
                   {currentTotalOccupied}/{capacity} ocup. ·{' '}
-                  <span className="text-[#B59449]">
+                  <span className="gala-text-phosphor-gold">
                     {formatRemainingSeats(currentRemaining)}
                   </span>
                 </span>
                 {onSetTableCapacity && canEditExisting && (
-                  <div className="inline-flex items-center bg-white border border-[#E4DCCE] rounded-md overflow-hidden">
+                  <div className="inline-flex items-center gala-well-inset rounded-lg overflow-hidden">
                     <button
                       type="button"
                       disabled={saving || !canDecreaseCapacity}
                       onClick={() => void onSetTableCapacity(capacity - 1)}
                       title="Reducir 1 silla en esta mesa"
                       aria-label="Reducir 1 silla en esta mesa"
-                      className="px-1.5 py-1 text-[#5C635E] hover:text-[#1F2421] hover:bg-[#F3EFE6] disabled:opacity-35 transition-colors"
+                      className="px-2 py-1.5 text-[#B4CBC0] hover:text-white hover:bg-[#1E2E27] disabled:opacity-30 transition-colors"
                     >
                       <Minus className="w-3 h-3" aria-hidden="true" />
                     </button>
@@ -464,7 +464,7 @@ export function AssignmentModal({
                       onClick={() => void onSetTableCapacity(capacity + 1)}
                       title="Aumentar 1 silla en esta mesa"
                       aria-label="Aumentar 1 silla en esta mesa"
-                      className="px-1.5 py-1 text-[#0F6B4E] hover:bg-[#0F6B4E]/10 disabled:opacity-35 border-l border-[#E4DCCE] transition-colors"
+                      className="px-2 py-1.5 text-[#4DFFA6] hover:bg-[#4DFFA6]/15 disabled:opacity-30 border-l border-[#4DFFA6]/25 transition-colors"
                     >
                       <Plus className="w-3 h-3" aria-hidden="true" />
                     </button>
@@ -473,7 +473,7 @@ export function AssignmentModal({
               </div>
             </div>
 
-            <div className="divide-y divide-[#E4DCCE]/80 bg-white border border-[#E4DCCE] rounded-lg overflow-hidden">
+            <div className="divide-y divide-[#4DFFA6]/20 gala-well-inset rounded-xl overflow-hidden">
               {bookings.map((item, idx) => {
                 const isBeingEdited = editingIndex === idx;
                 const isBeingMoved = movingIndex === idx;
@@ -481,27 +481,29 @@ export function AssignmentModal({
                 return (
                   <div
                     key={`${item.guestName}-${idx}`}
-                    className={`px-3 py-2.5 text-xs ${
-                      isBeingEdited || isBeingMoved ? 'bg-[#F3EFE6]' : 'bg-white'
+                    className={`px-3 py-2.5 text-xs transition-colors ${
+                      isBeingEdited || isBeingMoved
+                        ? 'bg-[#172821]'
+                        : 'bg-[#0C120F]/90 hover:bg-[#131C18]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-mono tabular-nums text-[11px] font-bold text-[#B59449] shrink-0">
+                          <span className="font-mono tabular-nums text-[11px] font-bold gala-text-phosphor-gold shrink-0">
                             {idx + 1}.
                           </span>
-                          <span className="font-semibold text-[#1F2421] truncate">
+                          <span className="font-bold text-[#F6FCF8] truncate">
                             {item.guestName}
                           </span>
-                          <span className="font-mono tabular-nums font-semibold text-[#0F6B4E]">
+                          <span className="font-mono tabular-nums font-bold gala-text-phosphor-green">
                             · {item.guestsCount}{' '}
                             {item.guestsCount === 1 ? 'silla' : 'sillas'}
                           </span>
                           {item.tag !== 'estandar' && (
                             <span
-                              className={`font-medium ${
-                                isVip ? 'text-[#B59449]' : 'text-[#5C635E]'
+                              className={`font-semibold ${
+                                isVip ? 'gala-text-phosphor-gold' : 'text-[#4BF4FF]'
                               }`}
                             >
                               · {TAG_LABELS[item.tag]}
@@ -509,7 +511,7 @@ export function AssignmentModal({
                           )}
                         </div>
                         {item.notes && (
-                          <p className="text-[11px] text-[#5C635E] truncate mt-0.5">
+                          <p className="text-[11px] text-[#B4CBC0] truncate mt-0.5">
                             {item.notes}
                           </p>
                         )}
@@ -525,7 +527,7 @@ export function AssignmentModal({
                                 onClick={() => void onReorderBooking(idx, idx - 1)}
                                 title="Subir un lugar en la mesa"
                                 aria-label={`Subir a ${item.guestName}`}
-                                className="p-1 rounded text-[#5C635E] hover:text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE] disabled:opacity-35 transition-colors"
+                                className="gala-btn-3d p-1 rounded text-[#CBE2D6] hover:text-[#4BF4FF] bg-[#18241F] border border-[#4DFFA6]/25 disabled:opacity-30"
                               >
                                 <ArrowUp className="w-3 h-3" aria-hidden="true" />
                               </button>
@@ -535,7 +537,7 @@ export function AssignmentModal({
                                 onClick={() => void onReorderBooking(idx, idx + 1)}
                                 title="Bajar un lugar en la mesa"
                                 aria-label={`Bajar a ${item.guestName}`}
-                                className="p-1 rounded text-[#5C635E] hover:text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE] disabled:opacity-35 transition-colors"
+                                className="gala-btn-3d p-1 rounded text-[#CBE2D6] hover:text-[#4BF4FF] bg-[#18241F] border border-[#4DFFA6]/25 disabled:opacity-30"
                               >
                                 <ArrowDown className="w-3 h-3" aria-hidden="true" />
                               </button>
@@ -556,10 +558,10 @@ export function AssignmentModal({
                               }}
                               title="Recorrer o pasar a otra mesa"
                               aria-label={`Pasar a ${item.guestName} a otra mesa`}
-                              className={`inline-flex items-center gap-1 px-1.5 py-1 rounded font-semibold transition-colors ${
+                              className={`gala-btn-3d inline-flex items-center gap-1 px-2 py-1 rounded font-bold ${
                                 isBeingMoved
-                                  ? 'bg-[#0F6B4E] text-white'
-                                  : 'text-[#0F6B4E] bg-[#0F6B4E]/10 hover:bg-[#0F6B4E]/20'
+                                  ? 'bg-[#158A63] text-[#F4FF57] border border-[#4DFFA6]'
+                                  : 'text-[#4DFFA6] bg-[#13261F] hover:bg-[#193329] border border-[#4DFFA6]/40'
                               }`}
                             >
                               <ArrowRightLeft className="w-3 h-3" aria-hidden="true" />
@@ -578,10 +580,10 @@ export function AssignmentModal({
                               }
                             }}
                             aria-label={`Editar reserva de ${item.guestName}`}
-                            className={`inline-flex items-center gap-1 px-2 py-1 rounded font-semibold transition-colors ${
+                            className={`gala-btn-3d inline-flex items-center gap-1 px-2 py-1 rounded font-bold ${
                               isBeingEdited
-                                ? 'bg-[#0F6B4E] text-white'
-                                : 'text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE]'
+                                ? 'bg-[#158A63] text-[#F4FF57] border border-[#4DFFA6]'
+                                : 'text-[#F2FBF6] bg-[#18241F] hover:bg-[#21312A] border border-[#4DFFA6]/30'
                             }`}
                           >
                             <Pencil className="w-3 h-3" aria-hidden="true" />
@@ -592,7 +594,7 @@ export function AssignmentModal({
                             disabled={saving}
                             onClick={() => void onRemoveBooking(idx)}
                             aria-label={`Quitar a ${item.guestName} de esta mesa`}
-                            className="inline-flex items-center gap-1 px-1.5 py-1 rounded font-semibold text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-50 transition-colors"
+                            className="gala-btn-3d inline-flex items-center gap-1 px-1.5 py-1 rounded font-bold text-[#FF85A6] bg-[#2D121A] hover:bg-[#3E1824] border border-[#FF5C8A]/45 disabled:opacity-50"
                           >
                             <Trash2 className="w-3 h-3" aria-hidden="true" />
                             <span className="hidden sm:inline">Quitar</span>
@@ -601,17 +603,17 @@ export function AssignmentModal({
                       ) : (
                         <span
                           title="Protegida por contraseña de administrador"
-                          className="inline-flex items-center gap-1 text-[11px] text-[#5C635E] shrink-0"
+                          className="inline-flex items-center gap-1 text-[11px] text-[#B4CBC0] shrink-0"
                         >
-                          <Lock className="w-3 h-3 text-[#B59449]" aria-hidden="true" />
+                          <Lock className="w-3 h-3 text-[#F4FF57]" aria-hidden="true" />
                           <span>Protegida</span>
                         </span>
                       )}
                     </div>
 
                     {isBeingMoved && onMoveBookingToTable && (
-                      <div className="mt-2 pt-2 border-t border-[#E4DCCE] flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[11px] font-medium text-[#1F2421]">
+                      <div className="mt-2.5 pt-2.5 border-t border-[#4DFFA6]/25 flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-[#4BF4FF]">
                           Pasar este invitado a:
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -619,7 +621,7 @@ export function AssignmentModal({
                             value={moveTargetId}
                             onChange={(e) => setMoveTargetId(e.target.value)}
                             aria-label="Mesa de destino"
-                            className="px-2 py-1 text-[11px] bg-white border border-[#E4DCCE] rounded-md text-[#1F2421]"
+                            className="gala-input-relief px-2 py-1 text-[11px] rounded-md"
                           >
                             {SALON_TABLES.filter(
                               (t) => t.tableId !== selection.tableId
@@ -644,14 +646,14 @@ export function AssignmentModal({
                                 setSubmitError(res.error);
                               }
                             }}
-                            className="px-2.5 py-1 text-[11px] font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] rounded-md transition-colors whitespace-nowrap"
+                            className="gala-btn-phosphor px-2.5 py-1 text-[11px] font-bold rounded-md whitespace-nowrap"
                           >
                             Mover
                           </button>
                           <button
                             type="button"
                             onClick={() => setMovingIndex(null)}
-                            className="px-2 py-1 text-[11px] font-semibold text-[#5C635E] hover:text-[#1F2421]"
+                            className="px-2 py-1 text-[11px] font-semibold text-[#B4CBC0] hover:text-white"
                           >
                             Cancelar
                           </button>
@@ -664,8 +666,8 @@ export function AssignmentModal({
             </div>
 
             {!canEditExisting && editLockReason && currentRemaining === 0 && (
-              <div className="mt-3 px-3 py-2.5 bg-white border border-[#C9A959]/60 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <p className="text-xs text-[#1F2421] leading-relaxed">
+              <div className="mt-3 px-3 py-2.5 gala-well-inset rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p className="text-xs text-[#E4F2EB] leading-relaxed">
                   {editLockReason}
                 </p>
                 {onOpenControlPanel && (
@@ -675,7 +677,7 @@ export function AssignmentModal({
                       onClose();
                       onOpenControlPanel();
                     }}
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] rounded-md transition-colors whitespace-nowrap shrink-0"
+                    className="gala-btn-phosphor px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0"
                   >
                     Ir a Control
                   </button>
@@ -686,8 +688,8 @@ export function AssignmentModal({
         )}
 
         {!isEditing && !canAddBooking && maxSelectableChairs > 0 && addLockReason && (
-          <div className="mt-4 px-3.5 py-3 bg-[#F3EFE6] border border-[#C9A959]/65 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <p className="text-xs text-[#1F2421] leading-relaxed">
+          <div className="mt-4 px-3.5 py-3 gala-subpanel-relief rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <p className="text-xs text-[#E4F2EB] leading-relaxed">
               {addLockReason}
             </p>
             {onOpenControlPanel && (
@@ -697,7 +699,7 @@ export function AssignmentModal({
                   onClose();
                   onOpenControlPanel();
                 }}
-                className="px-3 py-1.5 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] rounded-md transition-colors whitespace-nowrap shrink-0"
+                className="gala-btn-phosphor px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0"
               >
                 Ir a Control
               </button>
@@ -706,9 +708,9 @@ export function AssignmentModal({
         )}
 
         {isOccupied && currentRemaining === 0 && !isEditing && !addingBeyondCapacity && (
-          <div className="mt-4 px-3.5 py-3 bg-[#0F6B4E]/8 border border-[#0F6B4E]/30 rounded-lg text-xs text-[#1F2421] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="mt-4 px-3.5 py-3 gala-subpanel-relief rounded-xl text-xs text-[#E4F2EB] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
-              <strong className="text-[#0F6B4E]">
+              <strong className="gala-text-phosphor-green">
                 Mesa completa ({currentTotalOccupied}/{capacity} sillas).
               </strong>{' '}
               {currentTotalOccupied < MAX_SEATS_PER_TABLE && canAddBooking
@@ -719,9 +721,9 @@ export function AssignmentModal({
               <button
                 type="button"
                 onClick={startAddingGuest}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="gala-btn-phosphor inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
               >
-                <UserPlus className="w-3.5 h-3.5 text-[#F1D68A]" aria-hidden="true" />
+                <UserPlus className="w-3.5 h-3.5 text-[#F4FF57]" aria-hidden="true" />
                 <span>Aumentar invitado</span>
               </button>
             )}
@@ -731,8 +733,8 @@ export function AssignmentModal({
         {showForm && (
           <form ref={formRef} onSubmit={handleSubmit} className="mt-4 space-y-4">
             {isOccupied && (
-            <div className="flex items-center justify-between gap-2 pt-1">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F6B4E]">
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="flex items-center gap-1.5 text-xs font-bold gala-text-phosphor-green">
                   <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>
                     {isEditing
@@ -753,7 +755,7 @@ export function AssignmentModal({
                       if (isEditing) cancelEditingBooking();
                       else setAddingBeyondCapacity(false);
                     }}
-                    className="text-xs font-semibold text-[#5C635E] hover:text-[#1F2421] underline underline-offset-2"
+                    className="text-xs font-semibold text-[#4BF4FF] hover:text-white underline underline-offset-2"
                   >
                     {isEditing ? 'Cancelar edición' : 'Cerrar'}
                   </button>
@@ -764,7 +766,7 @@ export function AssignmentModal({
             <div>
               <label
                 htmlFor="modal-guest-name"
-                className="block text-xs font-semibold text-[#1F2421] mb-1.5"
+                className="block text-xs font-bold text-[#F2FBF6] mb-1.5"
               >
                 {isOccupied && !isEditing
                   ? 'Grado y nombre del invitado (EN MAYÚSCULAS)'
@@ -784,39 +786,39 @@ export function AssignmentModal({
                 }}
                 autoComplete="off"
                 placeholder="EJ. SR. CNL. DAEN. CARLOS MENDOZA"
-                className="w-full px-3.5 py-2.5 text-sm uppercase bg-white disabled:bg-[#F3EFE6]/60 border border-[#E4DCCE] rounded-lg text-[#1F2421] placeholder:text-[#5C635E]/65 focus:outline-none focus:ring-2 focus:ring-[#0F6B4E]/30 focus:border-[#0F6B4E] transition-colors"
+                className="gala-input-relief w-full px-3.5 py-2.5 text-sm uppercase rounded-lg disabled:opacity-60 transition-colors"
               />
               {nameError && (
-                <p className="mt-1.5 text-xs text-red-700" role="alert">
+                <p className="mt-1.5 text-xs text-[#FF85A6]" role="alert">
                   {nameError}
                 </p>
               )}
             </div>
 
-            <div className="bg-[#FBF9F5] border border-[#E4DCCE] rounded-xl p-4">
+            <div className="gala-subpanel-relief rounded-xl p-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                 <div>
-                  <span className="block text-xs font-semibold text-[#1F2421]">
+                  <span className="block text-xs font-bold text-[#F2FBF6]">
                     {isOccupied && !isEditing
                       ? addingBeyondCapacity
                         ? `¿Cuántas sillas agregarás? (1 a ${maxSelectableChairs})`
                         : `¿Cuántas de las ${maxSelectableChairs} sillas libres ocupará?`
                       : `¿Cuántas sillas va a ocupar? (1 a ${maxSelectableChairs})`}
                   </span>
-                  <span className="text-xs text-[#5C635E]">
+                  <span className="text-xs text-[#B4CBC0]">
                     {isOccupied && !isEditing
-                      ? 'En verde las ya ocupadas; en dorado las sillas que sumas'
+                      ? 'En verde fosforescente las ocupadas; en amarillo neón las que sumas'
                       : 'Selecciona el número de sillas o haz clic en el dibujo'}
                   </span>
                 </div>
-                <div className="font-mono tabular-nums text-xs text-[#1F2421] shrink-0">
+                <div className="font-mono tabular-nums text-xs shrink-0">
                   {effectiveSelected !== null ? (
                     <>
-                      <span className="font-semibold text-[#0F6B4E]">
+                      <span className="font-bold gala-text-phosphor-green">
                         {previewTotalAfter}/{previewCapacityAfter}
                       </span>
-                      <span className="mx-1.5 text-[#C9A959]">·</span>
-                      <span className="font-semibold text-[#B59449]">
+                      <span className="mx-1.5 text-[#4BF4FF]">·</span>
+                      <span className="font-bold gala-text-phosphor-gold">
                         {previewRemainingAfter === 0
                           ? previewCapacityAfter > capacity
                             ? `Ampliará a ${previewCapacityAfter}`
@@ -827,7 +829,7 @@ export function AssignmentModal({
                       </span>
                     </>
                   ) : (
-                    <span className="text-[#5C635E]">Sin seleccionar</span>
+                    <span className="text-[#9AB5A8]">Sin seleccionar</span>
                   )}
                 </div>
               </div>
@@ -836,24 +838,38 @@ export function AssignmentModal({
                 <div className="relative w-36 h-36 shrink-0">
                   <svg
                     viewBox="0 0 176 176"
-                    className="w-full h-full"
+                    className="w-full h-full drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
                     role="img"
                     aria-label={`Vista previa de ${previewCapacityAfter} sillas`}
                   >
                     <circle
                       cx="88"
+                      cy="90"
+                      r="44"
+                      fill="#040806"
+                    />
+                    <circle
+                      cx="88"
                       cy="88"
                       r="44"
-                      fill={previewTotalAfter > 0 ? '#0F6B4E' : '#FFFFFF'}
-                      stroke="#C9A959"
-                      strokeWidth="2.5"
+                      fill={previewTotalAfter > 0 ? '#0E7854' : '#131B17'}
+                      stroke={previewTotalAfter > 0 ? '#4DFFA6' : '#4BF4FF'}
+                      strokeWidth="2.6"
+                    />
+                    <circle
+                      cx="88"
+                      cy="88"
+                      r="39"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.18)"
+                      strokeWidth="1"
                     />
                     <text
                       x="88"
                       y="83"
                       textAnchor="middle"
-                      className="font-mono text-[14px] font-semibold"
-                      fill={previewTotalAfter > 0 ? '#FFFFFF' : '#1F2421'}
+                      className="font-mono text-[14px] font-bold"
+                      fill="#FFFFFF"
                     >
                       {previewTotalAfter} / {previewCapacityAfter}
                     </text>
@@ -861,8 +877,8 @@ export function AssignmentModal({
                       x="88"
                       y="100"
                       textAnchor="middle"
-                      className="text-[10px] font-medium"
-                      fill={previewTotalAfter > 0 ? '#F3DF9E' : '#5C635E'}
+                      className="text-[10px] font-semibold"
+                      fill={previewTotalAfter > 0 ? '#F4FF57' : '#B4CBC0'}
                     >
                       {effectiveSelected === null
                         ? isOccupied && !isEditing
@@ -885,19 +901,19 @@ export function AssignmentModal({
                           lockedSeatsFromOthers + effectiveSelected;
 
                       const chairFill = isOtherOccupied
-                        ? '#0F6B4E'
+                        ? '#2DFF9E'
                         : isNewSelection
                           ? isOccupied && !isEditing
-                            ? '#C9A959'
-                            : '#0F6B4E'
-                          : '#FFFFFF';
+                            ? '#F4FF57'
+                            : '#2DFF9E'
+                          : '#18241F';
                       const chairStroke = isOtherOccupied
-                        ? '#0B533C'
+                        ? '#063E25'
                         : isNewSelection
                           ? isOccupied && !isEditing
-                            ? '#8E6D24'
-                            : '#0B533C'
-                          : '#C9A959';
+                            ? '#5E660A'
+                            : '#063E25'
+                          : '#4BF4FF';
 
                       const clickableCount =
                         chair.chairNumber - lockedSeatsFromOthers;
@@ -926,7 +942,7 @@ export function AssignmentModal({
                             rx="2.5"
                             fill={chairFill}
                             stroke={chairStroke}
-                            strokeWidth="1.5"
+                            strokeWidth="1.4"
                           />
                           <rect
                             x="-7.5"
@@ -936,7 +952,7 @@ export function AssignmentModal({
                             rx="3"
                             fill={chairFill}
                             stroke={chairStroke}
-                            strokeWidth="1.5"
+                            strokeWidth="1.4"
                           />
                         </g>
                       );
@@ -961,10 +977,10 @@ export function AssignmentModal({
                           type="button"
                           disabled={saving}
                           onClick={() => handleSelectChairs(num)}
-                          className={`h-10 rounded-lg font-mono tabular-nums text-sm font-semibold border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B4E] disabled:opacity-70 ${
+                          className={`gala-btn-3d h-10 rounded-lg font-mono tabular-nums text-sm font-bold border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4DFFA6] disabled:opacity-70 ${
                             active
-                              ? 'bg-[#0F6B4E] text-white border-[#0B533C]'
-                              : 'bg-white text-[#1F2421] border-[#E4DCCE] hover:border-[#B59449] hover:bg-[#F3EFE6]/60'
+                              ? 'bg-gradient-to-b from-[#1AA977] to-[#0E6E4D] text-[#F4FF57] border-[#4DFFA6] shadow-[0_0_14px_-2px_rgba(77,255,166,0.65)]'
+                              : 'bg-[#111915] text-[#E6F4EC] border-[#4DFFA6]/25 hover:border-[#F4FF57]/70 hover:bg-[#19251F]'
                           }`}
                         >
                           {num}
@@ -981,14 +997,14 @@ export function AssignmentModal({
                         type="button"
                         disabled={saving}
                         onClick={() => handleSelectChairs(maxSelectableChairs)}
-                        className="mt-2.5 w-full py-1.5 px-3 text-xs font-semibold text-[#0F6B4E] bg-[#0F6B4E]/10 hover:bg-[#0F6B4E]/18 border border-[#0F6B4E]/30 rounded-lg transition-colors"
+                        className="gala-btn-gold-3d mt-2.5 w-full py-1.5 px-3 text-xs font-bold rounded-lg"
                       >
                         Completar mesa con las {maxSelectableChairs} sillas
                         restantes
                       </button>
                     )}
 
-                  <p className="mt-2 text-xs text-[#5C635E]">
+                  <p className="mt-2 text-xs text-[#B4CBC0]">
                     {effectiveSelected === null
                       ? `Capacidad total de esta mesa: ${capacity} sillas.`
                       : previewRemainingAfter === 0
@@ -1004,7 +1020,7 @@ export function AssignmentModal({
 
               {chairsError && (
                 <p
-                  className="mt-2.5 text-xs text-red-700 font-medium"
+                  className="mt-2.5 text-xs text-[#FF85A6] font-semibold"
                   role="alert"
                 >
                   {chairsError}
@@ -1013,13 +1029,13 @@ export function AssignmentModal({
             </div>
 
             <div>
-              <span className="block text-xs font-semibold text-[#1F2421] mb-1.5">
+              <span className="block text-xs font-bold text-[#F2FBF6] mb-1.5">
                 Etiqueta
               </span>
               <div
                 role="group"
                 aria-label="Etiqueta de reserva"
-                className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-[#F3EFE6] border border-[#E4DCCE] rounded-lg"
+                className="gala-well-inset grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl"
               >
                 {TAG_OPTIONS.map((option) => {
                   const isSelected = tag === option;
@@ -1029,12 +1045,12 @@ export function AssignmentModal({
                       type="button"
                       disabled={saving}
                       onClick={() => setTag(option)}
-                      className={`px-2.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap disabled:opacity-70 ${
+                      className={`px-2.5 py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap disabled:opacity-70 ${
                         isSelected
                           ? option === 'vip' || option === 'honor'
-                            ? 'bg-white text-[#B59449] shadow-xs'
-                            : 'bg-white text-[#0F6B4E] shadow-xs'
-                          : 'text-[#5C635E] hover:text-[#1F2421]'
+                            ? 'bg-[#232D12] text-[#F4FF57] border border-[#F4FF57]/60 shadow-[0_0_10px_-3px_rgba(244,255,87,0.45)]'
+                            : 'bg-[#132921] text-[#4DFFA6] border border-[#4DFFA6]/60 shadow-[0_0_10px_-3px_rgba(77,255,166,0.45)]'
+                          : 'text-[#B4CBC0] hover:text-white'
                       }`}
                     >
                       {TAG_LABELS[option]}
@@ -1047,7 +1063,7 @@ export function AssignmentModal({
             <div>
               <label
                 htmlFor="modal-guest-notes"
-                className="block text-xs font-semibold text-[#1F2421] mb-1.5"
+                className="block text-xs font-bold text-[#F2FBF6] mb-1.5"
               >
                 Notas opcionales
               </label>
@@ -1060,26 +1076,26 @@ export function AssignmentModal({
                 onChange={(e) => setNotes(toReservationUpper(e.target.value))}
                 autoComplete="off"
                 placeholder="EJ. CON ACOMPAÑANTE / SOLO"
-                className="w-full px-3.5 py-2 text-sm uppercase bg-white disabled:bg-[#F3EFE6]/60 border border-[#E4DCCE] rounded-lg text-[#1F2421] placeholder:text-[#5C635E]/65 focus:outline-none focus:ring-2 focus:ring-[#0F6B4E]/30 focus:border-[#0F6B4E] transition-colors"
+                className="gala-input-relief w-full px-3.5 py-2 text-sm uppercase rounded-lg disabled:opacity-60 transition-colors"
               />
             </div>
 
             {submitError && (
               <p
                 role="alert"
-                className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5"
+                className="text-xs text-[#FF85A6] bg-[#2D121A] border border-[#FF5C8A]/45 rounded-lg px-3.5 py-2.5"
               >
                 {submitError}
               </p>
             )}
 
-            <div className="pt-3 border-t border-[#E4DCCE] flex flex-wrap items-center justify-between gap-2">
+            <div className="pt-3 border-t border-[#4DFFA6]/25 flex flex-wrap items-center justify-between gap-2">
               {isOccupied && canEditExisting ? (
                 <button
                   type="button"
                   disabled={saving}
                   onClick={() => void onFreeAll()}
-                  className="px-3.5 py-2 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap"
+                  className="gala-btn-3d px-3.5 py-2 text-xs font-bold text-[#FF85A6] bg-[#2D121A] hover:bg-[#3E1824] border border-[#FF5C8A]/45 disabled:opacity-50 rounded-lg whitespace-nowrap"
                 >
                   Liberar mesa completa
                 </button>
@@ -1091,14 +1107,14 @@ export function AssignmentModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-xs font-semibold text-[#5C635E] hover:text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE]/60 rounded-lg transition-colors whitespace-nowrap"
+                  className="gala-btn-3d px-4 py-2 text-xs font-semibold text-[#CBE2D6] hover:text-white bg-[#17231E] border border-[#4DFFA6]/25 rounded-lg whitespace-nowrap"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
+                  className="gala-btn-phosphor px-4 py-2 text-xs font-bold disabled:opacity-60 rounded-lg whitespace-nowrap"
                 >
                   {saving
                     ? 'Guardando...'
@@ -1118,13 +1134,13 @@ export function AssignmentModal({
         )}
 
         {!showForm && (
-          <div className="mt-5 pt-4 border-t border-[#E4DCCE] flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-5 pt-4 border-t border-[#4DFFA6]/25 flex flex-wrap items-center justify-between gap-2">
             {isOccupied && canEditExisting ? (
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => void onFreeAll()}
-                className="px-3.5 py-2 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap"
+                className="gala-btn-3d px-3.5 py-2 text-xs font-bold text-[#FF85A6] bg-[#2D121A] hover:bg-[#3E1824] border border-[#FF5C8A]/45 disabled:opacity-50 rounded-lg whitespace-nowrap"
               >
                 Liberar mesa completa
               </button>
@@ -1135,7 +1151,7 @@ export function AssignmentModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-[#5C635E] hover:text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE]/60 rounded-lg transition-colors whitespace-nowrap ml-auto"
+              className="gala-btn-3d px-4 py-2 text-xs font-semibold text-[#CBE2D6] hover:text-white bg-[#17231E] border border-[#4DFFA6]/25 rounded-lg whitespace-nowrap ml-auto"
             >
               Cerrar
             </button>

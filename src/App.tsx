@@ -147,7 +147,7 @@ export default function App() {
     : '';
 
   return (
-    <div className="relative min-h-screen bg-[#12100C] print:bg-white text-[#1F2421] flex flex-col">
+    <div className="relative min-h-screen bg-[#0B0F0D] print:bg-white text-[#F2FBF6] flex flex-col">
       <div
         aria-hidden="true"
         className="fixed inset-0 z-0 overflow-hidden pointer-events-none no-print bg-[#0A0907]"
@@ -186,34 +186,34 @@ export default function App() {
 
       <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-8 print:max-w-none print:p-0 print:m-0">
         {!(activeView === 'croquis' && isCroquisFullscreen) && isAdminUnlocked && activeView !== 'control' && (
-          <div className="mb-4 bg-[#0A0B0A]/85 backdrop-blur-sm border border-[#D4B45E]/60 rounded-xl px-4 py-2.5 text-xs text-[#F3EFE6] flex flex-wrap items-center justify-between gap-3 no-print">
+          <div className="mb-4 gala-panel-relief rounded-xl px-4 py-2.5 text-xs text-[#F2FBF6] flex flex-wrap items-center justify-between gap-3 no-print">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-semibold text-[#F1D68A]">
+              <span className="font-bold gala-text-phosphor-green">
                 Panel de Control activo
               </span>
-              <span aria-hidden="true" className="text-[#C9A959]">
+              <span aria-hidden="true" className="text-[#4BF4FF]">
                 ·
               </span>
-              <span className="text-[#F3EFE6]/85">
+              <span className="text-[#D4E8DD]">
                 Edición y liberación de mesas habilitadas en esta sesión
               </span>
             </div>
             <button
               type="button"
               onClick={lockPanel}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#FBF9F5] bg-white/10 hover:bg-white/15 border border-[#C9A959]/45 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="gala-btn-3d inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#F4FF57] bg-[#16201C] hover:bg-[#1E2C26] border border-[#F4FF57]/55 rounded-lg whitespace-nowrap shrink-0"
             >
-              <Lock className="w-3.5 h-3.5 text-[#F1D68A]" aria-hidden="true" />
+              <Lock className="w-3.5 h-3.5 text-[#F4FF57]" aria-hidden="true" />
               <span>Bloquear</span>
             </button>
           </div>
         )}
 
         {!(activeView === 'croquis' && isCroquisFullscreen) && eventNotice && activeView !== 'control' && (
-          <div className="mb-4 bg-[#0A0B0A]/82 backdrop-blur-sm border border-[#D4B45E]/60 rounded-xl px-4 py-3 text-xs sm:text-sm text-[#FBF9F5] flex flex-wrap items-center justify-between gap-2 shadow-md no-print">
-            <span>{eventNotice}</span>
+          <div className="mb-4 gala-panel-relief rounded-xl px-4 py-3 text-xs sm:text-sm text-[#F2FBF6] flex flex-wrap items-center justify-between gap-2 no-print">
+            <span className="font-medium drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">{eventNotice}</span>
             {reservationsLocked && (
-              <span className="font-semibold text-[#F1D68A] whitespace-nowrap">
+              <span className="font-bold gala-text-phosphor-gold whitespace-nowrap">
                 Reservas cerradas
               </span>
             )}
@@ -221,10 +221,10 @@ export default function App() {
         )}
 
         {!(activeView === 'croquis' && isCroquisFullscreen) && importableLocalCount > 0 && (
-          <div className="mb-4 bg-[#0A0B0A]/80 backdrop-blur-sm border border-[#C9A959]/45 rounded-xl px-4 py-2.5 text-xs text-[#F3EFE6] flex flex-wrap items-center justify-between gap-3 no-print">
+          <div className="mb-4 gala-panel-relief rounded-xl px-4 py-2.5 text-xs text-[#F2FBF6] flex flex-wrap items-center justify-between gap-3 no-print">
             <span>
               Se encontraron{' '}
-              <strong className="font-mono tabular-nums text-[#F1D68A]">
+              <strong className="font-mono tabular-nums gala-text-phosphor-gold">
                 {importableLocalCount}
               </strong>{' '}
               reservas guardadas.
@@ -233,17 +233,17 @@ export default function App() {
               type="button"
               disabled={saving}
               onClick={() => void importLocalReservations()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#FBF9F5] bg-[#0F6B4E] hover:bg-[#0B533C] disabled:opacity-50 border border-[#C9A959]/70 rounded-lg transition-colors whitespace-nowrap"
+              className="gala-btn-phosphor inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold disabled:opacity-50 rounded-lg whitespace-nowrap"
             >
-              <Upload className="w-3.5 h-3.5 text-[#F1D68A]" aria-hidden="true" />
+              <Upload className="w-3.5 h-3.5 text-[#F4FF57]" aria-hidden="true" />
               <span>Sincronizar</span>
             </button>
           </div>
         )}
 
         {loading ? (
-          <div className="bg-[#FBF9F5]/95 backdrop-blur-md border border-[#C9A959]/45 rounded-xl px-6 py-12 text-center shadow-[0_12px_32px_-16px_rgba(0,0,0,0.65)]">
-            <p className="font-display text-2xl font-bold text-[#1F2421]">
+          <div className="gala-panel-relief rounded-xl px-6 py-12 text-center">
+            <p className="font-display text-2xl font-bold gala-text-relief">
               Cargando croquis...
             </p>
           </div>
@@ -322,12 +322,14 @@ export default function App() {
       </main>
 
       {!(activeView === 'croquis' && isCroquisFullscreen) && (
-        <footer className="relative z-10 bg-[#0A0B0A]/80 backdrop-blur-sm border-t border-[#C9A959]/35 py-5 mt-8 no-print">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#F3EFE6]/80">
-            <span>
+        <footer className="relative z-10 bg-[#080C0A]/88 backdrop-blur-md border-t border-[#4DFFA6]/35 shadow-[0_-10px_28px_-12px_rgba(0,0,0,0.9)] py-5 mt-8 no-print">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#CBE2D6]">
+            <span className="font-medium drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
               Plano de Gala · Salón Dorado (Testera A, Mesa B y Mesas 1 a 21)
             </span>
-            <span>Promoción DLXXIX de la ECEME · 2026</span>
+            <span className="font-semibold gala-text-phosphor-gold">
+              Promoción DLXXIX de la ECEME · 2026
+            </span>
           </div>
         </footer>
       )}

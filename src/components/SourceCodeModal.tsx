@@ -228,37 +228,37 @@ export function SourceCodeModal({
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-6xl h-[90vh] bg-[#FBF9F5] border border-[#D4B45E]/75 rounded-2xl shadow-[0_24px_60px_-16px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden">
-        <div className="shrink-0 bg-white border-b border-[#E4DCCE] px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="relative w-full max-w-6xl h-[90vh] gala-panel-relief rounded-2xl flex flex-col overflow-hidden text-[#F2FBF6]">
+        <div className="shrink-0 bg-[#111915]/95 border-b border-[#4DFFA6]/30 px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="min-w-0">
             <h2
               id="source-code-modal-title"
-              className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421] leading-tight"
+              className="font-display text-2xl sm:text-3xl font-bold gala-text-relief leading-tight"
             >
               Extraer código completo
             </h2>
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5C635E]">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#B4CBC0]">
               {manifest ? (
                 <>
-                  <span className="font-mono tabular-nums font-semibold text-[#0F6B4E]">
+                  <span className="font-mono tabular-nums font-bold gala-text-phosphor-green">
                     {manifest.totalFiles} archivos
                   </span>
-                  <span aria-hidden="true" className="text-[#C9A959]">
+                  <span aria-hidden="true" className="text-[#4BF4FF]">
                     ·
                   </span>
                   <span className="font-mono tabular-nums">
                     {manifest.totalCodeFiles} de código
                   </span>
-                  <span aria-hidden="true" className="text-[#C9A959]">
+                  <span aria-hidden="true" className="text-[#4BF4FF]">
                     ·
                   </span>
                   <span className="font-mono tabular-nums">
                     {manifest.totalAssetFiles} imágenes
                   </span>
-                  <span aria-hidden="true" className="text-[#C9A959]">
+                  <span aria-hidden="true" className="text-[#4BF4FF]">
                     ·
                   </span>
-                  <span className="font-mono tabular-nums font-medium text-[#1F2421]">
+                  <span className="font-mono tabular-nums font-bold gala-text-phosphor-gold">
                     ZIP {formatBytes(manifest.zipSize)}
                   </span>
                 </>
@@ -276,10 +276,10 @@ export function SourceCodeModal({
               type="button"
               disabled={downloadingZip}
               onClick={() => void handleDownloadZip()}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] disabled:opacity-60 border border-[#D4B45E]/80 rounded-lg transition-colors whitespace-nowrap"
+              className="gala-btn-phosphor inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold disabled:opacity-60 rounded-lg whitespace-nowrap"
             >
               <FolderArchive
-                className="w-4 h-4 text-[#F1D68A]"
+                className="w-4 h-4 text-[#F4FF57]"
                 aria-hidden="true"
               />
               <span>
@@ -293,9 +293,9 @@ export function SourceCodeModal({
               type="button"
               disabled={!manifest}
               onClick={handleDownloadConsolidatedTxt}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE] disabled:opacity-45 border border-[#C9A959]/70 rounded-lg transition-colors whitespace-nowrap"
+              className="gala-btn-gold-3d inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold disabled:opacity-45 rounded-lg whitespace-nowrap"
             >
-              <FileText className="w-3.5 h-3.5 text-[#0F6B4E]" aria-hidden="true" />
+              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Todo en .txt</span>
             </button>
 
@@ -303,7 +303,7 @@ export function SourceCodeModal({
               type="button"
               onClick={onClose}
               aria-label="Cerrar extractor de código"
-              className="p-2 text-[#5C635E] hover:text-[#1F2421] hover:bg-[#F3EFE6] rounded-lg transition-colors"
+              className="gala-btn-3d p-2 text-[#B4CBC0] hover:text-[#4BF4FF] bg-[#16201B] border border-[#4DFFA6]/25 rounded-lg"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -311,11 +311,11 @@ export function SourceCodeModal({
         </div>
 
         <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-          <aside className="w-full md:w-80 shrink-0 bg-[#F5F1E8] border-b md:border-b-0 md:border-r border-[#E4DCCE] flex flex-col max-h-[34vh] md:max-h-none">
-            <div className="p-3 border-b border-[#E4DCCE] space-y-2">
+          <aside className="w-full md:w-80 shrink-0 bg-[#0B100E] border-b md:border-b-0 md:border-r border-[#4DFFA6]/25 flex flex-col max-h-[34vh] md:max-h-none">
+            <div className="p-3 border-b border-[#4DFFA6]/20 space-y-2">
               <div className="relative">
                 <Search
-                  className="w-3.5 h-3.5 text-[#5C635E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-3.5 h-3.5 text-[#4DFFA6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -324,14 +324,14 @@ export function SourceCodeModal({
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Filtrar archivos..."
                   aria-label="Filtrar archivos del proyecto"
-                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421] placeholder:text-[#5C635E]/70 focus:outline-none focus:ring-2 focus:ring-[#0F6B4E]/25 focus:border-[#0F6B4E]"
+                  className="gala-input-relief w-full pl-8 pr-3 py-1.5 text-xs rounded-lg"
                 />
               </div>
 
               <div
                 role="group"
                 aria-label="Filtrar tipo de archivo"
-                className="grid grid-cols-3 p-0.5 bg-[#EAE3D5] rounded-lg text-[11px]"
+                className="gala-well-inset grid grid-cols-3 p-0.5 rounded-lg text-[11px]"
               >
                 {(
                   [
@@ -346,8 +346,8 @@ export function SourceCodeModal({
                     onClick={() => setTypeFilter(opt.id)}
                     className={`py-1 font-semibold rounded-md transition-colors whitespace-nowrap ${
                       typeFilter === opt.id
-                        ? 'bg-white text-[#1F2421] shadow-xs'
-                        : 'text-[#5C635E] hover:text-[#1F2421]'
+                        ? 'bg-[#172821] text-[#4DFFA6] border border-[#4DFFA6]/45 shadow-xs'
+                        : 'text-[#B4CBC0] hover:text-white'
                     }`}
                   >
                     {opt.label}
@@ -358,18 +358,18 @@ export function SourceCodeModal({
 
             <div className="flex-1 overflow-y-auto p-2 space-y-0.5">
               {loading && (
-                <p className="px-3 py-6 text-xs text-[#5C635E] text-center">
+                <p className="px-3 py-6 text-xs text-[#B4CBC0] text-center">
                   Cargando archivos del proyecto...
                 </p>
               )}
 
               {!loading && error && (
-                <div className="p-3 text-xs text-red-700 space-y-2">
+                <div className="p-3 text-xs text-[#FF85A6] space-y-2">
                   <p>{error}</p>
                   <button
                     type="button"
                     onClick={() => void loadManifest()}
-                    className="px-3 py-1.5 text-xs font-semibold text-[#1F2421] bg-white border border-[#E4DCCE] rounded-lg hover:bg-[#FBF9F5]"
+                    className="gala-btn-3d px-3 py-1.5 text-xs font-semibold text-white bg-[#17231E] border border-[#4DFFA6]/35 rounded-lg"
                   >
                     Reintentar
                   </button>
@@ -377,7 +377,7 @@ export function SourceCodeModal({
               )}
 
               {!loading && !error && filteredFiles.length === 0 && (
-                <p className="px-3 py-6 text-xs text-[#5C635E] text-center">
+                <p className="px-3 py-6 text-xs text-[#B4CBC0] text-center">
                   No se encontraron archivos con ese filtro.
                 </p>
               )}
@@ -393,22 +393,22 @@ export function SourceCodeModal({
                       onClick={() => setSelectedPath(file.path)}
                       className={`w-full px-2.5 py-2 rounded-lg text-left flex items-center justify-between gap-2 transition-colors ${
                         isActive
-                          ? 'bg-[#0F6B4E] text-white'
-                          : 'text-[#1F2421] hover:bg-[#EAE3D5]/75'
+                          ? 'bg-[#127D59] text-white border border-[#4DFFA6]/65 shadow-[0_0_12px_-4px_rgba(77,255,166,0.5)]'
+                          : 'text-[#D8ECE1] hover:bg-[#17221D]'
                       }`}
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         {file.isBinary ? (
                           <ImageIcon
                             className={`w-3.5 h-3.5 shrink-0 ${
-                              isActive ? 'text-[#F1D68A]' : 'text-[#B59449]'
+                              isActive ? 'text-[#F4FF57]' : 'text-[#F4FF57]/80'
                             }`}
                             aria-hidden="true"
                           />
                         ) : (
                           <FileCode2
                             className={`w-3.5 h-3.5 shrink-0 ${
-                              isActive ? 'text-[#F1D68A]' : 'text-[#0F6B4E]'
+                              isActive ? 'text-[#4DFFA6]' : 'text-[#4DFFA6]/80'
                             }`}
                             aria-hidden="true"
                           />
@@ -419,7 +419,7 @@ export function SourceCodeModal({
                       </span>
                       <span
                         className={`font-mono tabular-nums text-[10px] shrink-0 ${
-                          isActive ? 'text-[#F3EFE6]/85' : 'text-[#5C635E]'
+                          isActive ? 'text-[#F4FF57]' : 'text-[#8EA99B]'
                         }`}
                       >
                         {formatBytes(file.size)}

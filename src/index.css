@@ -5,16 +5,19 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --color-canvas: #fbf9f5;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f3efe6;
-  --color-border-subtle: #e4dcce;
-  --color-ink: #1f2421;
-  --color-ink-muted: #5c635e;
-  --color-gold: #b59449;
-  --color-gold-soft: #c9a959;
-  --color-emerald-gala: #0f6b4e;
-  --color-emerald-gala-hover: #0b533c;
+  --color-canvas: #0b0f0d;
+  --color-surface: #121815;
+  --color-surface-subtle: #18211d;
+  --color-border-subtle: rgba(61, 255, 158, 0.28);
+  --color-ink: #f2fbf6;
+  --color-ink-muted: #b4cbc0;
+  --color-gold: #f4ff57;
+  --color-gold-soft: #d9eb4b;
+  --color-emerald-gala: #12855f;
+  --color-emerald-gala-hover: #0e694b;
+  --color-phosphor-green: #4dffa6;
+  --color-phosphor-gold: #f4ff57;
+  --color-phosphor-cyan: #4bf4ff;
 }
 
 @layer base {
@@ -35,6 +38,193 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Tactile 3D Relief Panels & Phosphorescent Borders */
+.gala-panel-relief {
+  position: relative;
+  background-color: #0e1411;
+  background-image:
+    linear-gradient(to right, rgba(77, 255, 166, 0.65) 14px, transparent 14px),
+    linear-gradient(to bottom, rgba(77, 255, 166, 0.65) 14px, transparent 14px),
+    linear-gradient(to left, rgba(244, 255, 87, 0.65) 14px, transparent 14px),
+    linear-gradient(to bottom, rgba(244, 255, 87, 0.65) 14px, transparent 14px),
+    linear-gradient(to right, rgba(75, 244, 255, 0.55) 14px, transparent 14px),
+    linear-gradient(to top, rgba(75, 244, 255, 0.55) 14px, transparent 14px),
+    linear-gradient(to left, rgba(77, 255, 166, 0.65) 14px, transparent 14px),
+    linear-gradient(to top, rgba(77, 255, 166, 0.65) 14px, transparent 14px),
+    linear-gradient(168deg, rgba(24, 34, 29, 0.94) 0%, rgba(12, 17, 15, 0.96) 56%, rgba(7, 11, 9, 0.98) 100%);
+  background-position:
+    top left,
+    top left,
+    top right,
+    top right,
+    bottom left,
+    bottom left,
+    bottom right,
+    bottom right,
+    center;
+  background-size:
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px,
+    100% 100%;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(77, 255, 166, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(168, 255, 214, 0.26),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.85),
+    0 22px 48px -14px rgba(0, 0, 0, 0.94),
+    0 0 26px -10px rgba(77, 255, 166, 0.28);
+  backdrop-filter: blur(12px);
+}
+
+.gala-subpanel-relief {
+  background: linear-gradient(180deg, rgba(27, 38, 33, 0.92) 0%, rgba(14, 21, 18, 0.96) 100%);
+  border: 1px solid rgba(77, 255, 166, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(190, 255, 224, 0.16),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.72),
+    0 10px 22px -10px rgba(0, 0, 0, 0.85),
+    0 0 16px -8px rgba(77, 255, 166, 0.18);
+}
+
+.gala-well-inset {
+  background: rgba(7, 11, 9, 0.88);
+  border: 1px solid rgba(77, 255, 166, 0.24);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.88),
+    0 1px 0 rgba(168, 255, 214, 0.14);
+}
+
+.gala-input-relief {
+  background-color: rgba(8, 12, 10, 0.94);
+  color: #f4fbf7;
+  border: 1px solid rgba(77, 255, 166, 0.34);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.82),
+    0 1px 0 rgba(168, 255, 214, 0.12);
+}
+
+.gala-input-relief::placeholder {
+  color: rgba(180, 203, 192, 0.62);
+}
+
+.gala-input-relief:focus {
+  outline: none;
+  border-color: #4dffa6;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.82),
+    0 0 0 2px rgba(77, 255, 166, 0.28),
+    0 0 16px -4px rgba(77, 255, 166, 0.45);
+}
+
+.gala-btn-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 3px 0 rgba(4, 7, 6, 0.94),
+    0 6px 14px -4px rgba(0, 0, 0, 0.72);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.gala-btn-3d:hover:not(:disabled) {
+  transform: translateY(-0.5px);
+}
+
+.gala-btn-3d:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 0 rgba(4, 7, 6, 0.95),
+    0 3px 8px -2px rgba(0, 0, 0, 0.7);
+}
+
+.gala-btn-phosphor {
+  background: linear-gradient(180deg, #169e6f 0%, #0b6849 100%);
+  color: #ffffff;
+  border: 1px solid rgba(77, 255, 166, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(205, 255, 232, 0.48),
+    0 3px 0 #043222,
+    0 0 18px -4px rgba(77, 255, 166, 0.55);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease, filter 150ms ease;
+}
+
+.gala-btn-phosphor:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(215, 255, 238, 0.58),
+    0 3px 0 #043222,
+    0 0 24px -2px rgba(77, 255, 166, 0.75);
+}
+
+.gala-btn-phosphor:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(205, 255, 232, 0.35),
+    0 1px 0 #043222,
+    0 0 12px -2px rgba(77, 255, 166, 0.5);
+}
+
+.gala-btn-gold-3d {
+  background: linear-gradient(180deg, #273314 0%, #161d0a 100%);
+  color: #f4ff57;
+  border: 1px solid rgba(244, 255, 87, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 255, 140, 0.32),
+    0 3px 0 #090d04,
+    0 0 16px -5px rgba(244, 255, 87, 0.45);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.gala-btn-gold-3d:hover:not(:disabled) {
+  background: linear-gradient(180deg, #324219 0%, #1d260e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 255, 160, 0.42),
+    0 3px 0 #090d04,
+    0 0 22px -3px rgba(244, 255, 87, 0.65);
+}
+
+.gala-btn-gold-3d:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 255, 140, 0.22),
+    0 1px 0 #090d04;
+}
+
+/* Carved / Embossed Text Relief */
+.gala-text-relief {
+  color: #f6fcf8;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.96),
+    0 5px 14px rgba(0, 0, 0, 0.8),
+    0 0 22px rgba(77, 255, 166, 0.28);
+}
+
+.gala-text-phosphor-green {
+  color: #4dffa6;
+  text-shadow:
+    0 1.5px 0 rgba(0, 0, 0, 0.95),
+    0 0 12px rgba(77, 255, 166, 0.48);
+}
+
+.gala-text-phosphor-gold {
+  color: #f4ff57;
+  text-shadow:
+    0 1.5px 0 rgba(0, 0, 0, 0.95),
+    0 0 12px rgba(244, 255, 87, 0.46);
+}
+
+.gala-text-phosphor-cyan {
+  color: #4bf4ff;
+  text-shadow:
+    0 1.5px 0 rgba(0, 0, 0, 0.95),
+    0 0 12px rgba(75, 244, 255, 0.46);
 }
 
 .gala-wood-floor {

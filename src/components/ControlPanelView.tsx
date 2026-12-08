@@ -308,8 +308,8 @@ export function ControlPanelView({
 
   if (configLoading) {
     return (
-      <div className="bg-[#FBF9F5]/92 backdrop-blur-md border border-[#D4B45E]/65 rounded-xl px-6 py-12 text-center shadow-[0_18px_42px_-14px_rgba(0,0,0,0.82)]">
-        <p className="font-display text-2xl font-bold text-[#1F2421]">
+      <div className="gala-panel-relief rounded-2xl px-6 py-12 text-center">
+        <p className="font-display text-2xl font-bold gala-text-relief">
           Verificando Panel de Control...
         </p>
       </div>
@@ -319,22 +319,22 @@ export function ControlPanelView({
   if (!isConfigured) {
     return (
       <div className="max-w-lg mx-auto py-4">
-        <section className="bg-[#FBF9F5]/95 backdrop-blur-md border border-[#D4B45E]/70 rounded-2xl p-6 sm:p-8 shadow-[0_20px_50px_-16px_rgba(0,0,0,0.85)]">
-          <div className="flex items-center gap-3 pb-4 border-b border-[#E4DCCE]">
-            <div className="w-10 h-10 rounded-xl bg-[#0F6B4E] text-[#F1D68A] flex items-center justify-center shrink-0">
+        <section className="gala-panel-relief rounded-2xl p-6 sm:p-8 text-[#F2FBF6]">
+          <div className="flex items-center gap-3 pb-4 border-b border-[#4DFFA6]/25">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-[#178F65] to-[#0B593E] text-[#F4FF57] border border-[#4DFFA6]/70 shadow-[0_0_16px_-4px_rgba(77,255,166,0.5)] flex items-center justify-center shrink-0">
               <KeyRound className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421] leading-tight">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold gala-text-relief leading-tight">
                 Configurar Panel de Control
               </h1>
-              <p className="text-xs text-[#5C635E] mt-0.5">
+              <p className="text-xs text-[#B4CBC0] mt-0.5">
                 Primer acceso · Define tu contraseña de administrador
               </p>
             </div>
           </div>
 
-          <p className="mt-4 text-sm text-[#5C635E] leading-relaxed">
+          <p className="mt-4 text-sm text-[#CBE2D6] leading-relaxed">
             Crea la contraseña que protegerá la edición de mesas reservadas,
             eliminación de reservas, traslados entre mesas, bloqueo del plano y
             respaldos.
@@ -344,7 +344,7 @@ export function ControlPanelView({
             <div>
               <label
                 htmlFor="setup-admin-password"
-                className="block text-xs font-semibold text-[#1F2421] mb-1.5"
+                className="block text-xs font-bold text-[#F2FBF6] mb-1.5"
               >
                 Nueva contraseña (mínimo 6 caracteres)
               </label>
@@ -359,7 +359,7 @@ export function ControlPanelView({
                   }}
                   autoComplete="new-password"
                   placeholder="Ej. GalaEceme2026"
-                  className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421] focus:outline-none focus:ring-2 focus:ring-[#0F6B4E]/30 focus:border-[#0F6B4E]"
+                  className="gala-input-relief w-full pl-3.5 pr-10 py-2.5 text-sm rounded-xl"
                 />
                 <button
                   type="button"
@@ -367,7 +367,7 @@ export function ControlPanelView({
                   aria-label={
                     showSetupPass ? 'Ocultar contraseña' : 'Mostrar contraseña'
                   }
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#5C635E] hover:text-[#1F2421]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#B4CBC0] hover:text-[#4BF4FF]"
                 >
                   {showSetupPass ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -381,7 +381,7 @@ export function ControlPanelView({
             <div>
               <label
                 htmlFor="setup-admin-confirm"
-                className="block text-xs font-semibold text-[#1F2421] mb-1.5"
+                className="block text-xs font-bold text-[#F2FBF6] mb-1.5"
               >
                 Confirmar contraseña
               </label>
@@ -395,14 +395,14 @@ export function ControlPanelView({
                 }}
                 autoComplete="new-password"
                 placeholder="Repite la contraseña"
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421] focus:outline-none focus:ring-2 focus:ring-[#0F6B4E]/30 focus:border-[#0F6B4E]"
+                className="gala-input-relief w-full px-3.5 py-2.5 text-sm rounded-xl"
               />
             </div>
 
             {setupError && (
               <p
                 role="alert"
-                className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5"
+                className="text-xs text-[#FF85A6] bg-[#2D121A] border border-[#FF5C8A]/45 rounded-lg px-3.5 py-2.5"
               >
                 {setupError}
               </p>
@@ -411,9 +411,9 @@ export function ControlPanelView({
             <button
               type="submit"
               disabled={savingConfig}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] disabled:opacity-60 border border-[#C9A959]/70 rounded-xl transition-colors"
+              className="gala-btn-phosphor w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold disabled:opacity-60 rounded-xl"
             >
-              <ShieldCheck className="w-4 h-4 text-[#F1D68A]" aria-hidden="true" />
+              <ShieldCheck className="w-4 h-4 text-[#F4FF57]" aria-hidden="true" />
               <span>
                 {savingConfig
                   ? 'Guardando contraseña...'
@@ -429,22 +429,22 @@ export function ControlPanelView({
   if (!isAdminUnlocked) {
     return (
       <div className="max-w-md mx-auto py-4">
-        <section className="bg-[#FBF9F5]/95 backdrop-blur-md border border-[#D4B45E]/70 rounded-2xl p-6 sm:p-8 shadow-[0_20px_50px_-16px_rgba(0,0,0,0.85)]">
-          <div className="flex items-center gap-3 pb-4 border-b border-[#E4DCCE]">
-            <div className="w-10 h-10 rounded-xl bg-[#0A0B0A] text-[#F1D68A] border border-[#C9A959]/60 flex items-center justify-center shrink-0">
+        <section className="gala-panel-relief rounded-2xl p-6 sm:p-8 text-[#F2FBF6]">
+          <div className="flex items-center gap-3 pb-4 border-b border-[#4DFFA6]/25">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-[#1A2621] to-[#0D1411] text-[#F4FF57] border border-[#F4FF57]/55 shadow-[0_0_16px_-4px_rgba(244,255,87,0.4)] flex items-center justify-center shrink-0">
               <Lock className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421] leading-tight">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold gala-text-relief leading-tight">
                 Panel de Control
               </h1>
-              <p className="text-xs text-[#5C635E] mt-0.5">
+              <p className="text-xs text-[#B4CBC0] mt-0.5">
                 Acceso protegido con contraseña de administrador
               </p>
             </div>
           </div>
 
-          <p className="mt-4 text-sm text-[#5C635E] leading-relaxed">
+          <p className="mt-4 text-sm text-[#CBE2D6] leading-relaxed">
             Ingresa la contraseña para editar mesas ocupadas, quitar reservas,
             mover invitados, configurar reglas del salón o gestionar respaldos.
           </p>
@@ -453,7 +453,7 @@ export function ControlPanelView({
             <div>
               <label
                 htmlFor="unlock-admin-password"
-                className="block text-xs font-semibold text-[#1F2421] mb-1.5"
+                className="block text-xs font-bold text-[#F2FBF6] mb-1.5"
               >
                 Contraseña de administrador
               </label>
@@ -469,7 +469,7 @@ export function ControlPanelView({
                   autoComplete="current-password"
                   autoFocus
                   placeholder="Ingresa tu contraseña"
-                  className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421] focus:outline-none focus:ring-2 focus:ring-[#0F6B4E]/30 focus:border-[#0F6B4E]"
+                  className="gala-input-relief w-full pl-3.5 pr-10 py-2.5 text-sm rounded-xl"
                 />
                 <button
                   type="button"
@@ -477,7 +477,7 @@ export function ControlPanelView({
                   aria-label={
                     showUnlockPass ? 'Ocultar contraseña' : 'Mostrar contraseña'
                   }
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#5C635E] hover:text-[#1F2421]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#B4CBC0] hover:text-[#4BF4FF]"
                 >
                   {showUnlockPass ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -491,7 +491,7 @@ export function ControlPanelView({
             {unlockError && (
               <p
                 role="alert"
-                className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5"
+                className="text-xs text-[#FF85A6] bg-[#2D121A] border border-[#FF5C8A]/45 rounded-lg px-3.5 py-2.5"
               >
                 {unlockError}
               </p>
@@ -500,9 +500,9 @@ export function ControlPanelView({
             <button
               type="submit"
               disabled={verifying}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] disabled:opacity-60 border border-[#C9A959]/70 rounded-xl transition-colors"
+              className="gala-btn-phosphor w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold disabled:opacity-60 rounded-xl"
             >
-              <Unlock className="w-4 h-4 text-[#F1D68A]" aria-hidden="true" />
+              <Unlock className="w-4 h-4 text-[#F4FF57]" aria-hidden="true" />
               <span>
                 {verifying ? 'Verificando...' : 'Desbloquear Panel de Control'}
               </span>
@@ -515,34 +515,34 @@ export function ControlPanelView({
 
   return (
     <div className="space-y-6">
-      <section className="bg-[#FBF9F5]/92 backdrop-blur-md border border-[#D4B45E]/65 rounded-xl px-5 py-5 sm:px-7 sm:py-6 shadow-[0_18px_42px_-14px_rgba(0,0,0,0.82)] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <section className="gala-panel-relief rounded-2xl px-5 py-5 sm:px-7 sm:py-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421] tracking-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold gala-text-relief tracking-tight">
             Panel de Control
           </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[#5C635E]">
-            <span className="font-mono tabular-nums font-semibold text-[#0F6B4E]">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[#CBE2D6]">
+            <span className="font-mono tabular-nums font-bold gala-text-phosphor-green">
               {totals.occupiedTables} / {totals.totalTables}
             </span>
             <span>mesas reservadas</span>
-            <span aria-hidden="true" className="text-[#C9A959]">
+            <span aria-hidden="true" className="text-[#4BF4FF]">
               ·
             </span>
-            <span className="font-mono tabular-nums font-medium text-[#1F2421]">
+            <span className="font-mono tabular-nums font-bold gala-text-phosphor-cyan">
               {totals.assignedGuests.toLocaleString('es-ES')}
             </span>
             <span>sillas ocupadas</span>
-            <span aria-hidden="true" className="text-[#C9A959]">
+            <span aria-hidden="true" className="text-[#4BF4FF]">
               ·
             </span>
-            <span className="font-mono tabular-nums font-medium text-[#B59449]">
+            <span className="font-mono tabular-nums font-bold gala-text-phosphor-gold">
               {totals.spareSeatsInReserved.toLocaleString('es-ES')}
             </span>
             <span>sobrantes</span>
-            <span aria-hidden="true" className="text-[#C9A959]">
+            <span aria-hidden="true" className="text-[#4BF4FF]">
               ·
             </span>
-            <span className="font-mono tabular-nums font-medium text-[#1F2421]">
+            <span className="font-mono tabular-nums font-bold text-[#F2FBF6]">
               {totals.freeTables}
             </span>
             <span>libres</span>
@@ -552,20 +552,20 @@ export function ControlPanelView({
         <button
           type="button"
           onClick={onLock}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[#FBF9F5] bg-[#0A0B0A] hover:bg-[#1F2421] border border-[#D4B45E]/70 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          className="gala-btn-gold-3d inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap shrink-0"
         >
-          <Lock className="w-3.5 h-3.5 text-[#F1D68A]" aria-hidden="true" />
+          <Lock className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Bloquear panel</span>
         </button>
       </section>
 
-      <section className="bg-white/92 backdrop-blur-sm border border-[#D4B45E]/65 rounded-xl overflow-hidden shadow-[0_18px_42px_-14px_rgba(0,0,0,0.82)]">
-        <div className="px-5 py-4 sm:px-6 bg-[#F3EFE6]/92 border-b border-[#E4DCCE] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <section className="gala-panel-relief rounded-2xl overflow-hidden">
+        <div className="px-5 py-4 sm:px-6 bg-[#131D18] border-b border-[#4DFFA6]/25 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+            <h2 className="font-display text-2xl font-bold gala-text-relief">
               Gestión de mesas y reservas
             </h2>
-            <p className="text-xs text-[#5C635E] mt-0.5">
+            <p className="text-xs text-[#B4CBC0] mt-0.5">
               Edita datos, cambia sillas, traslada o intercambia mesas y quita
               reservas al instante.
             </p>
@@ -576,7 +576,7 @@ export function ControlPanelView({
               aria-label="Seleccionar mesa"
               value={quickTableId}
               onChange={(e) => setQuickTableId(e.target.value)}
-              className="px-2.5 py-2 text-xs font-medium bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421]"
+              className="gala-input-relief px-2.5 py-2 text-xs font-semibold rounded-xl"
             >
               {SALON_TABLES.map((t) => (
                 <option key={t.tableId} value={t.tableId}>
@@ -587,18 +587,18 @@ export function ControlPanelView({
             <button
               type="button"
               onClick={openQuickTable}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="gala-btn-phosphor inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl whitespace-nowrap shrink-0"
             >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <Plus className="w-3.5 h-3.5 text-[#F4FF57]" aria-hidden="true" />
               <span>Abrir / Reservar mesa</span>
             </button>
           </div>
         </div>
 
-        <div className="px-5 py-3.5 sm:px-6 border-b border-[#E4DCCE]/70 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-[#FBF9F5]/70">
+        <div className="px-5 py-3.5 sm:px-6 border-b border-[#4DFFA6]/20 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-[#0D1411]">
           <div className="relative flex-1">
             <Search
-              className="w-4 h-4 text-[#5C635E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#4DFFA6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -607,14 +607,14 @@ export function ControlPanelView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por invitado, mesa, etiqueta o nota..."
               aria-label="Buscar reservas en el panel de control"
-              className="w-full pl-9 pr-8 py-2 text-sm bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421] placeholder:text-[#5C635E]/70 focus:outline-none focus:ring-2 focus:ring-[#0F6B4E]/25 focus:border-[#0F6B4E]"
+              className="gala-input-relief w-full pl-9 pr-8 py-2 text-sm rounded-xl"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Limpiar búsqueda"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#5C635E] hover:text-[#1F2421]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#B4CBC0] hover:text-[#4BF4FF]"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -629,7 +629,7 @@ export function ControlPanelView({
                 e.target.value === 'all' ? 'all' : Number(e.target.value)
               )
             }
-            className="px-3 py-2 text-xs font-semibold bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421]"
+            className="gala-input-relief px-3 py-2 text-xs font-bold rounded-xl"
           >
             <option value="all">Todos los sectores ({totals.occupiedTables})</option>
             {toldoStats.map((s) => (
@@ -642,7 +642,7 @@ export function ControlPanelView({
 
         {reservedRows.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <p className="text-sm font-semibold text-[#1F2421]">
+            <p className="text-sm font-semibold text-[#CBE2D6]">
               {totals.occupiedTables === 0
                 ? 'Aún no hay mesas reservadas en el salón.'
                 : 'Ninguna reserva coincide con el filtro actual.'}
@@ -652,7 +652,7 @@ export function ControlPanelView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#FBF9F5] border-b border-[#E4DCCE] text-xs font-semibold text-[#5C635E]">
+                <tr className="bg-[#121B17] border-b border-[#4DFFA6]/30 text-xs font-bold text-[#B4CBC0]">
                   <th className="py-3 px-5 whitespace-nowrap">Mesa</th>
                   <th className="py-3 px-4 whitespace-nowrap">Invitados</th>
                   <th className="py-3 px-4 text-right whitespace-nowrap">
@@ -664,7 +664,7 @@ export function ControlPanelView({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4DCCE]/70 text-sm">
+              <tbody className="divide-y divide-[#4DFFA6]/15 text-sm">
                 {reservedRows.map((row) => {
                   const isMoving = movingSourceId === row.tableId;
                   const targetOccupied = Boolean(assignments[moveTargetTableId]);
@@ -672,19 +672,19 @@ export function ControlPanelView({
                   return (
                     <tr
                       key={row.tableId}
-                      className="hover:bg-[#FBF9F5]/80 transition-colors align-top"
+                      className="hover:bg-[#17261F]/80 transition-colors align-top"
                     >
-                      <td className="py-3 px-5 font-mono tabular-nums text-xs font-semibold text-[#1F2421] whitespace-nowrap">
+                      <td className="py-3 px-5 font-mono tabular-nums text-xs font-bold gala-text-phosphor-green whitespace-nowrap">
                         {row.tableLabel}
-                        <span className="block font-sans font-normal text-[11px] text-[#5C635E]">
+                        <span className="block font-sans font-normal text-[11px] text-[#B4CBC0]">
                           {row.toldoName}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-semibold text-[#1F2421] text-xs sm:text-sm">
+                      <td className="py-3 px-4 font-semibold text-[#F4FBF7] text-xs sm:text-sm">
                         <div>{row.guestName}</div>
                         {isMoving && (
-                          <div className="mt-2.5 p-3 bg-[#F3EFE6] border border-[#C9A959]/60 rounded-lg flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-semibold text-[#1F2421]">
+                          <div className="mt-2.5 p-3 gala-subpanel-relief rounded-xl flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-bold text-[#4BF4FF]">
                               Destino:
                             </span>
                             <select
@@ -693,7 +693,7 @@ export function ControlPanelView({
                               onChange={(e) =>
                                 setMoveTargetTableId(e.target.value)
                               }
-                              className="px-2 py-1 text-xs font-mono tabular-nums bg-white border border-[#E4DCCE] rounded-md text-[#1F2421]"
+                              className="gala-input-relief px-2 py-1 text-xs font-mono tabular-nums rounded-md"
                             >
                               {SALON_TABLES.map((t) => {
                                 const occ = assignments[t.tableId];
@@ -722,7 +722,7 @@ export function ControlPanelView({
                                 );
                                 if (ok) setMovingSourceId(null);
                               }}
-                              className="px-2.5 py-1 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] disabled:opacity-40 rounded-md whitespace-nowrap"
+                              className="gala-btn-phosphor px-2.5 py-1 text-xs font-bold disabled:opacity-40 rounded-md whitespace-nowrap"
                             >
                               {targetOccupied
                                 ? 'Intercambiar'
@@ -731,7 +731,7 @@ export function ControlPanelView({
                             <button
                               type="button"
                               onClick={() => setMovingSourceId(null)}
-                              className="px-2 py-1 text-xs font-medium text-[#5C635E] hover:text-[#1F2421]"
+                              className="px-2 py-1 text-xs font-semibold text-[#B4CBC0] hover:text-white"
                             >
                               Cancelar
                             </button>
@@ -739,14 +739,14 @@ export function ControlPanelView({
                         )}
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <span className="font-mono tabular-nums font-semibold text-[#0F6B4E]">
+                        <span className="font-mono tabular-nums font-bold gala-text-phosphor-green">
                           {row.guestsCount}/{row.capacity}
                         </span>
-                        <span className="block font-mono tabular-nums text-[11px] text-[#B59449]">
+                        <span className="block font-mono tabular-nums text-[11px] gala-text-phosphor-gold">
                           {formatRemainingSeats(row.remaining)}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-xs text-[#5C635E] whitespace-nowrap">
+                      <td className="py-3 px-4 text-xs font-semibold text-[#4BF4FF] whitespace-nowrap">
                         {TAG_LABELS[row.tag]}
                       </td>
                       <td className="py-3 px-5 text-right whitespace-nowrap">
@@ -764,7 +764,7 @@ export function ControlPanelView({
                                 capacity: row.capacity,
                               })
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE] rounded-md transition-colors whitespace-nowrap"
+                            className="gala-btn-3d inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-[#F2FBF6] bg-[#18241F] hover:bg-[#21322B] border border-[#4DFFA6]/30 rounded-md whitespace-nowrap"
                           >
                             <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Editar</span>
@@ -780,7 +780,7 @@ export function ControlPanelView({
                                 row.tableId === 'mesa-21' ? 'mesa-12' : 'mesa-21'
                               );
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#0F6B4E] bg-[#0F6B4E]/10 hover:bg-[#0F6B4E]/20 rounded-md transition-colors whitespace-nowrap"
+                            className="gala-btn-3d inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-[#4DFFA6] bg-[#13261F] hover:bg-[#193329] border border-[#4DFFA6]/40 rounded-md whitespace-nowrap"
                           >
                             <ArrowLeftRight
                               className="w-3.5 h-3.5"
@@ -797,7 +797,7 @@ export function ControlPanelView({
                                 `${row.tableLabel} (${row.toldoName})`
                               )
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-md transition-colors whitespace-nowrap"
+                            className="gala-btn-3d inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-[#FF85A6] bg-[#2D121A] hover:bg-[#3E1824] border border-[#FF5C8A]/45 rounded-md whitespace-nowrap"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Quitar</span>
@@ -814,11 +814,11 @@ export function ControlPanelView({
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        <section className="bg-[#FBF9F5]/92 backdrop-blur-md border border-[#D4B45E]/65 rounded-xl p-5 sm:p-6 shadow-[0_18px_42px_-14px_rgba(0,0,0,0.82)] flex flex-col">
-          <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+        <section className="gala-panel-relief rounded-2xl p-5 sm:p-6 flex flex-col">
+          <h2 className="font-display text-2xl font-bold gala-text-relief">
             Reglas de acceso y aviso del evento
           </h2>
-          <p className="text-xs text-[#5C635E] mt-1">
+          <p className="text-xs text-[#B4CBC0] mt-1">
             Controla qué pueden hacer los invitados al entrar al plano público.
           </p>
 
@@ -826,12 +826,12 @@ export function ControlPanelView({
             onSubmit={handleSettingsSubmit}
             className="mt-5 space-y-4 flex-1 flex flex-col"
           >
-            <label className="flex items-start justify-between gap-4 p-3.5 bg-white border border-[#E4DCCE] rounded-lg cursor-pointer">
+            <label className="gala-subpanel-relief flex items-start justify-between gap-4 p-3.5 rounded-xl cursor-pointer">
               <div>
-                <span className="block text-sm font-semibold text-[#1F2421]">
+                <span className="block text-sm font-bold text-[#F2FBF6]">
                   Proteger mesas reservadas con contraseña
                 </span>
-                <span className="block text-xs text-[#5C635E] mt-0.5">
+                <span className="block text-xs text-[#B4CBC0] mt-0.5">
                   Solo el administrador puede editar o quitar reservas ya hechas.
                 </span>
               </div>
@@ -839,16 +839,16 @@ export function ControlPanelView({
                 type="checkbox"
                 checked={draftEditRequiresAdmin}
                 onChange={(e) => setDraftEditRequiresAdmin(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-[#0F6B4E] shrink-0"
+                className="mt-1 h-4 w-4 accent-[#4DFFA6] shrink-0"
               />
             </label>
 
-            <label className="flex items-start justify-between gap-4 p-3.5 bg-white border border-[#E4DCCE] rounded-lg cursor-pointer">
+            <label className="gala-subpanel-relief flex items-start justify-between gap-4 p-3.5 rounded-xl cursor-pointer">
               <div>
-                <span className="block text-sm font-semibold text-[#1F2421]">
+                <span className="block text-sm font-bold text-[#F2FBF6]">
                   Cerrar nuevas reservas públicas
                 </span>
-                <span className="block text-xs text-[#5C635E] mt-0.5">
+                <span className="block text-xs text-[#B4CBC0] mt-0.5">
                   Modo solo consulta para invitados.
                 </span>
               </div>
@@ -856,7 +856,7 @@ export function ControlPanelView({
                 type="checkbox"
                 checked={draftLocked}
                 onChange={(e) => setDraftLocked(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-[#0F6B4E] shrink-0"
+                className="mt-1 h-4 w-4 accent-[#4DFFA6] shrink-0"
               />
             </label>
 
@@ -864,11 +864,11 @@ export function ControlPanelView({
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="event-notice-input"
-                  className="text-xs font-semibold text-[#1F2421]"
+                  className="text-xs font-bold text-[#F2FBF6]"
                 >
                   Aviso oficial en el plano (opcional)
                 </label>
-                <span className="font-mono tabular-nums text-[11px] text-[#5C635E]">
+                <span className="font-mono tabular-nums text-[11px] gala-text-phosphor-cyan">
                   {draftNotice.length} / {MAX_EVENT_NOTICE_LENGTH}
                 </span>
               </div>
@@ -879,7 +879,7 @@ export function ControlPanelView({
                 value={draftNotice}
                 onChange={(e) => setDraftNotice(e.target.value)}
                 placeholder="Ej. Egreso Promoción DLXXIX · Salón Dorado"
-                className="w-full px-3.5 py-2 text-sm bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421] placeholder:text-[#5C635E]/65 focus:outline-none focus:ring-2 focus:ring-[#0F6B4E]/25 focus:border-[#0F6B4E]"
+                className="gala-input-relief w-full px-3.5 py-2 text-sm rounded-xl"
               />
             </div>
 
@@ -887,7 +887,7 @@ export function ControlPanelView({
               <button
                 type="submit"
                 disabled={savingConfig}
-                className="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
+                className="gala-btn-phosphor inline-flex items-center justify-center px-4 py-2 text-xs font-bold disabled:opacity-60 rounded-xl whitespace-nowrap"
               >
                 {savingConfig ? 'Guardando...' : 'Guardar reglas del evento'}
               </button>
@@ -895,23 +895,23 @@ export function ControlPanelView({
           </form>
         </section>
 
-        <section className="bg-[#FBF9F5]/92 backdrop-blur-md border border-[#D4B45E]/65 rounded-xl p-5 sm:p-6 shadow-[0_18px_42px_-14px_rgba(0,0,0,0.82)] flex flex-col justify-between gap-5">
+        <section className="gala-panel-relief rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
           <div>
-            <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+            <h2 className="font-display text-2xl font-bold gala-text-relief">
               Respaldos y limpieza controlada
             </h2>
-            <p className="text-xs text-[#5C635E] mt-1">
+            <p className="text-xs text-[#B4CBC0] mt-1">
               Descarga copias de seguridad en JSON, restaura un respaldo o
               libera un sector específico.
             </p>
 
-            <div className="mt-5 pb-5 border-b border-[#E4DCCE] flex flex-wrap items-center gap-2.5">
+            <div className="mt-5 pb-5 border-b border-[#4DFFA6]/20 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={onExportBackupJSON}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1F2421] bg-white hover:bg-[#F3EFE6] border border-[#E4DCCE] rounded-lg transition-colors whitespace-nowrap"
+                className="gala-btn-3d inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#F2FBF6] bg-[#18241F] hover:bg-[#21322B] border border-[#4DFFA6]/35 rounded-xl whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5 text-[#0F6B4E]" aria-hidden="true" />
+                <Download className="w-3.5 h-3.5 text-[#4DFFA6]" aria-hidden="true" />
                 <span>Descargar respaldo JSON</span>
               </button>
 
@@ -919,18 +919,18 @@ export function ControlPanelView({
                 type="button"
                 disabled={savingTables}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1F2421] bg-white hover:bg-[#F3EFE6] disabled:opacity-50 border border-[#E4DCCE] rounded-lg transition-colors whitespace-nowrap"
+                className="gala-btn-gold-3d inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold disabled:opacity-50 rounded-xl whitespace-nowrap"
               >
-                <Upload className="w-3.5 h-3.5 text-[#B59449]" aria-hidden="true" />
+                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Restaurar respaldo JSON</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenSourceExport}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] border border-[#D4B45E]/80 rounded-lg transition-colors whitespace-nowrap"
+                className="gala-btn-phosphor inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl whitespace-nowrap"
               >
                 <FolderArchive
-                  className="w-3.5 h-3.5 text-[#F1D68A]"
+                  className="w-3.5 h-3.5 text-[#F4FF57]"
                   aria-hidden="true"
                 />
                 <span>Extraer código completo (.zip)</span>
@@ -945,14 +945,14 @@ export function ControlPanelView({
               />
 
               {importError && (
-                <p role="alert" className="w-full text-xs text-red-700 mt-1">
+                <p role="alert" className="w-full text-xs text-[#FF85A6] mt-1">
                   {importError}
                 </p>
               )}
             </div>
 
-            <div className="mt-5 pb-5 border-b border-[#E4DCCE]">
-              <span className="block text-xs font-semibold text-[#1F2421] mb-2">
+            <div className="mt-5 pb-5 border-b border-[#4DFFA6]/20">
+              <span className="block text-xs font-bold text-[#F2FBF6] mb-2">
                 Liberar un sector completo
               </span>
               <div className="flex flex-wrap items-center gap-2">
@@ -963,7 +963,7 @@ export function ControlPanelView({
                     setClearToldoId(Number(e.target.value));
                     setConfirmClearToldo(false);
                   }}
-                  className="px-3 py-2 text-xs font-medium bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421]"
+                  className="gala-input-relief px-3 py-2 text-xs font-semibold rounded-xl"
                 >
                   {SEATING_TOLDOS.map((s) => {
                     const st = toldoStats.find((x) => x.toldoId === s.id);
@@ -983,7 +983,7 @@ export function ControlPanelView({
                       (selectedClearToldoStat?.occupiedTables ?? 0) === 0
                     }
                     onClick={() => setConfirmClearToldo(true)}
-                    className="px-3.5 py-2 text-xs font-semibold text-red-700 bg-white hover:bg-red-50 disabled:opacity-40 border border-red-200 rounded-lg transition-colors whitespace-nowrap"
+                    className="gala-btn-3d px-3.5 py-2 text-xs font-bold text-[#FF85A6] bg-[#2D121A] hover:bg-[#3E1824] disabled:opacity-40 border border-[#FF5C8A]/45 rounded-xl whitespace-nowrap"
                   >
                     Liberar sector
                   </button>
@@ -1000,14 +1000,14 @@ export function ControlPanelView({
                         );
                         setConfirmClearToldo(false);
                       }}
-                      className="px-3 py-2 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg whitespace-nowrap"
+                      className="gala-btn-3d px-3 py-2 text-xs font-bold text-white bg-gradient-to-b from-[#FF3B6B] to-[#C81D4E] border border-[#FF85A6]/80 rounded-xl whitespace-nowrap"
                     >
                       Confirmar ({selectedClearToldoStat?.occupiedTables})
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmClearToldo(false)}
-                      className="px-2.5 py-2 text-xs font-medium text-[#5C635E] hover:text-[#1F2421]"
+                      className="px-2.5 py-2 text-xs font-semibold text-[#B4CBC0] hover:text-white"
                     >
                       Cancelar
                     </button>
@@ -1019,10 +1019,10 @@ export function ControlPanelView({
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span className="block text-xs font-semibold text-[#1F2421]">
+              <span className="block text-xs font-bold text-[#F2FBF6]">
                 Reiniciar todo el salón
               </span>
-              <span className="text-xs text-[#5C635E]">
+              <span className="text-xs text-[#B4CBC0]">
                 Libera todas las mesas ocupadas de los sectores.
               </span>
             </div>
@@ -1030,7 +1030,7 @@ export function ControlPanelView({
               type="button"
               disabled={totals.occupiedTables === 0 || savingTables}
               onClick={onRequestResetAll}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-red-700 bg-white hover:bg-red-50 disabled:opacity-40 border border-red-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="gala-btn-3d inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#FF85A6] bg-[#2D121A] hover:bg-[#3E1824] disabled:opacity-40 border border-[#FF5C8A]/45 rounded-xl whitespace-nowrap shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Limpiar todo ({totals.occupiedTables})</span>
@@ -1039,8 +1039,8 @@ export function ControlPanelView({
         </section>
       </div>
 
-      <section className="bg-[#FBF9F5]/92 backdrop-blur-md border border-[#D4B45E]/65 rounded-xl p-5 sm:p-6 shadow-[0_18px_42px_-14px_rgba(0,0,0,0.82)]">
-        <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+      <section className="gala-panel-relief rounded-2xl p-5 sm:p-6">
+        <h2 className="font-display text-2xl font-bold gala-text-relief">
           Cambiar contraseña del Panel de Control
         </h2>
 
@@ -1051,7 +1051,7 @@ export function ControlPanelView({
           <div>
             <label
               htmlFor="cp-current-pass"
-              className="block text-xs font-semibold text-[#1F2421] mb-1"
+              className="block text-xs font-bold text-[#F2FBF6] mb-1"
             >
               Contraseña actual
             </label>
@@ -1065,13 +1065,13 @@ export function ControlPanelView({
                 setPassChangeOk('');
               }}
               autoComplete="current-password"
-              className="w-full px-3 py-2 text-sm bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421]"
+              className="gala-input-relief w-full px-3 py-2 text-sm rounded-xl"
             />
           </div>
           <div>
             <label
               htmlFor="cp-new-pass"
-              className="block text-xs font-semibold text-[#1F2421] mb-1"
+              className="block text-xs font-bold text-[#F2FBF6] mb-1"
             >
               Nueva contraseña
             </label>
@@ -1085,13 +1085,13 @@ export function ControlPanelView({
                 setPassChangeOk('');
               }}
               autoComplete="new-password"
-              className="w-full px-3 py-2 text-sm bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421]"
+              className="gala-input-relief w-full px-3 py-2 text-sm rounded-xl"
             />
           </div>
           <div>
             <label
               htmlFor="cp-confirm-new-pass"
-              className="block text-xs font-semibold text-[#1F2421] mb-1"
+              className="block text-xs font-bold text-[#F2FBF6] mb-1"
             >
               Confirmar nueva
             </label>
@@ -1105,25 +1105,25 @@ export function ControlPanelView({
                 setPassChangeOk('');
               }}
               autoComplete="new-password"
-              className="w-full px-3 py-2 text-sm bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421]"
+              className="gala-input-relief w-full px-3 py-2 text-sm rounded-xl"
             />
           </div>
           <button
             type="submit"
             disabled={savingConfig}
-            className="h-[38px] px-4 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
+            className="gala-btn-phosphor h-[38px] px-4 text-xs font-bold disabled:opacity-60 rounded-xl whitespace-nowrap"
           >
             Actualizar contraseña
           </button>
         </form>
 
         {passChangeError && (
-          <p role="alert" className="mt-2.5 text-xs text-red-700">
+          <p role="alert" className="mt-2.5 text-xs text-[#FF85A6]">
             {passChangeError}
           </p>
         )}
         {passChangeOk && (
-          <p role="status" className="mt-2.5 text-xs text-[#0F6B4E] font-medium">
+          <p role="status" className="mt-2.5 text-xs gala-text-phosphor-green font-semibold">
             {passChangeOk}
           </p>
         )}

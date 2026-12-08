@@ -102,7 +102,7 @@ function RoundCroquisTable({
   return (
     <svg
       viewBox="0 0 80 80"
-      className="w-full h-full overflow-visible drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
+      className="w-full h-full overflow-visible drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
       aria-hidden="true"
     >
       {chairs.map((chair) => {
@@ -110,51 +110,69 @@ function RoundCroquisTable({
         return (
           <rect
             key={chair.chairNum}
-            x={chair.cx - 4.2}
-            y={chair.cy - 2.6}
-            width="8.4"
-            height="5.2"
-            rx="2"
+            x={chair.cx - 4.3}
+            y={chair.cy - 2.7}
+            width="8.6"
+            height="5.4"
+            rx="2.2"
             transform={`rotate(${chair.rot} ${chair.cx} ${chair.cy})`}
             fill={
               filled
                 ? isVipOrHonor
-                  ? '#F1D68A'
-                  : '#0F6B4E'
+                  ? '#F4FF57'
+                  : '#2DFF9E'
                 : isOccupied
-                  ? '#FBF9F5'
-                  : 'rgba(255,252,246,0.92)'
+                  ? '#FFFFFF'
+                  : 'rgba(255,255,255,0.96)'
             }
             stroke={
               filled
                 ? isVipOrHonor
-                  ? '#8E6D24'
-                  : '#0A4633'
-                : '#9E7D34'
+                  ? '#4E5707'
+                  : '#064729'
+                : '#2391A6'
             }
-            strokeWidth="1.2"
+            strokeWidth="1.25"
           />
         );
       })}
 
+      {/* 3D Relief base shadow */}
+      <circle
+        cx="40"
+        cy="42.4"
+        r="26.5"
+        fill="rgba(4,12,8,0.82)"
+      />
       <circle
         cx="40"
         cy="40"
         r="26.5"
-        fill={isOccupied ? '#0F6B4E' : 'rgba(255,252,246,0.94)'}
+        fill={isOccupied ? '#0B6345' : '#FFFFFF'}
         stroke={
-          isOccupied ? (isVipOrHonor ? '#F1D68A' : '#D4B45E') : '#9E7D34'
+          isOccupied ? (isVipOrHonor ? '#F4FF57' : '#4DFFA6') : '#38C8E0'
         }
-        strokeWidth={isOccupied ? 2.8 : 2.1}
+        strokeWidth={isOccupied ? 2.8 : 2.3}
+      />
+      {/* Top specular inner highlight */}
+      <circle
+        cx="40"
+        cy="40"
+        r="23.6"
+        fill="none"
+        stroke={
+          isOccupied ? 'rgba(210,255,234,0.34)' : 'rgba(56,200,224,0.28)'
+        }
+        strokeWidth="1"
       />
       {isOccupied && isVipOrHonor && (
         <circle
           cx="40"
           cy="40"
-          r="23"
+          r="21.5"
           fill="none"
-          stroke="#F1D68A"
-          strokeWidth="0.9"
+          stroke="#F4FF57"
+          strokeWidth="0.95"
           strokeDasharray="3 2"
         />
       )}
@@ -164,9 +182,12 @@ function RoundCroquisTable({
         y={isOccupied ? '31.5' : '40'}
         dominantBaseline="central"
         textAnchor="middle"
-        fill={isOccupied ? '#FFFFFF' : '#111613'}
-        fontSize={isOccupied ? '23' : '29'}
-        fontWeight="700"
+        fill={isOccupied ? '#FFFFFF' : '#0B1611'}
+        stroke={isOccupied ? '#042619' : 'none'}
+        strokeWidth={isOccupied ? '2.4' : '0'}
+        paintOrder="stroke fill"
+        fontSize={isOccupied ? '23' : '28'}
+        fontWeight="800"
         fontFamily="IBM Plex Mono, monospace"
       >
         {code}
@@ -177,7 +198,10 @@ function RoundCroquisTable({
           y="53"
           dominantBaseline="central"
           textAnchor="middle"
-          fill="#F5E09D"
+          fill="#F4FF57"
+          stroke="#042115"
+          strokeWidth="1.8"
+          paintOrder="stroke fill"
           fontSize={zoom >= 155 ? '8.5' : '11'}
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
@@ -210,7 +234,7 @@ function RectHorizontalCroquisTable({
   return (
     <svg
       viewBox="0 0 106 54"
-      className="w-full h-full overflow-visible drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
+      className="w-full h-full overflow-visible drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
       aria-hidden="true"
     >
       {chairs.map((chair) => {
@@ -222,50 +246,70 @@ function RectHorizontalCroquisTable({
             y={chair.y}
             width={chair.w}
             height={chair.h}
-            rx="2"
+            rx="2.2"
             fill={
               filled
                 ? isVipOrHonor
-                  ? '#F1D68A'
-                  : '#0F6B4E'
+                  ? '#F4FF57'
+                  : '#2DFF9E'
                 : isOccupied
-                  ? '#FBF9F5'
-                  : 'rgba(255,252,246,0.92)'
+                  ? '#FFFFFF'
+                  : 'rgba(255,255,255,0.96)'
             }
             stroke={
               filled
                 ? isVipOrHonor
-                  ? '#8E6D24'
-                  : '#0A4633'
-                : '#9E7D34'
+                  ? '#4E5707'
+                  : '#064729'
+                : '#2391A6'
             }
-            strokeWidth="1.2"
+            strokeWidth="1.25"
           />
         );
       })}
 
       <rect
         x="11.5"
+        y="12.7"
+        width="83"
+        height="33"
+        rx="6"
+        fill="rgba(4,12,8,0.82)"
+      />
+      <rect
+        x="11.5"
         y="10.5"
         width="83"
         height="33"
         rx="6"
-        fill={isOccupied ? '#0F6B4E' : 'rgba(255,252,246,0.94)'}
+        fill={isOccupied ? '#0B6345' : '#FFFFFF'}
         stroke={
-          isOccupied ? (isVipOrHonor ? '#F1D68A' : '#D4B45E') : '#9E7D34'
+          isOccupied ? (isVipOrHonor ? '#F4FF57' : '#4DFFA6') : '#38C8E0'
         }
-        strokeWidth={isOccupied ? 2.6 : 2}
+        strokeWidth={isOccupied ? 2.6 : 2.2}
+      />
+      <rect
+        x="13.5"
+        y="12.5"
+        width="79"
+        height="29"
+        rx="4.5"
+        fill="none"
+        stroke={
+          isOccupied ? 'rgba(210,255,234,0.32)' : 'rgba(56,200,224,0.28)'
+        }
+        strokeWidth="0.95"
       />
       {isOccupied && isVipOrHonor && (
         <rect
-          x="14.5"
-          y="13.5"
-          width="77"
-          height="27"
-          rx="4"
+          x="15"
+          y="14"
+          width="76"
+          height="26"
+          rx="3.8"
           fill="none"
-          stroke="#F1D68A"
-          strokeWidth="0.9"
+          stroke="#F4FF57"
+          strokeWidth="0.95"
           strokeDasharray="3 2"
         />
       )}
@@ -275,9 +319,12 @@ function RectHorizontalCroquisTable({
         y={isOccupied ? '21' : '27'}
         dominantBaseline="central"
         textAnchor="middle"
-        fill={isOccupied ? '#FFFFFF' : '#111613'}
-        fontSize={isOccupied ? '20' : '26'}
-        fontWeight="700"
+        fill={isOccupied ? '#FFFFFF' : '#0B1611'}
+        stroke={isOccupied ? '#042619' : 'none'}
+        strokeWidth={isOccupied ? '2.2' : '0'}
+        paintOrder="stroke fill"
+        fontSize={isOccupied ? '20' : '25'}
+        fontWeight="800"
         fontFamily="IBM Plex Mono, monospace"
       >
         {code}
@@ -288,7 +335,10 @@ function RectHorizontalCroquisTable({
           y="36.5"
           dominantBaseline="central"
           textAnchor="middle"
-          fill="#F5E09D"
+          fill="#F4FF57"
+          stroke="#042115"
+          strokeWidth="1.8"
+          paintOrder="stroke fill"
           fontSize={zoom >= 145 ? '8.8' : '11'}
           fontWeight="700"
           fontFamily={
@@ -323,7 +373,7 @@ function RectVerticalCroquisTable({
   return (
     <svg
       viewBox="0 0 54 106"
-      className="w-full h-full overflow-visible drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
+      className="w-full h-full overflow-visible drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
       aria-hidden="true"
     >
       {chairs.map((chair) => {
@@ -335,50 +385,70 @@ function RectVerticalCroquisTable({
             y={chair.y}
             width={chair.w}
             height={chair.h}
-            rx="2"
+            rx="2.2"
             fill={
               filled
                 ? isVipOrHonor
-                  ? '#F1D68A'
-                  : '#0F6B4E'
+                  ? '#F4FF57'
+                  : '#2DFF9E'
                 : isOccupied
-                  ? '#FBF9F5'
-                  : 'rgba(255,252,246,0.92)'
+                  ? '#FFFFFF'
+                  : 'rgba(255,255,255,0.96)'
             }
             stroke={
               filled
                 ? isVipOrHonor
-                  ? '#8E6D24'
-                  : '#0A4633'
-                : '#9E7D34'
+                  ? '#4E5707'
+                  : '#064729'
+                : '#2391A6'
             }
-            strokeWidth="1.2"
+            strokeWidth="1.25"
           />
         );
       })}
 
       <rect
         x="10.5"
+        y="13.7"
+        width="33"
+        height="83"
+        rx="6"
+        fill="rgba(4,12,8,0.82)"
+      />
+      <rect
+        x="10.5"
         y="11.5"
         width="33"
         height="83"
         rx="6"
-        fill={isOccupied ? '#0F6B4E' : 'rgba(255,252,246,0.94)'}
+        fill={isOccupied ? '#0B6345' : '#FFFFFF'}
         stroke={
-          isOccupied ? (isVipOrHonor ? '#F1D68A' : '#D4B45E') : '#9E7D34'
+          isOccupied ? (isVipOrHonor ? '#F4FF57' : '#4DFFA6') : '#38C8E0'
         }
-        strokeWidth={isOccupied ? 2.6 : 2}
+        strokeWidth={isOccupied ? 2.6 : 2.2}
+      />
+      <rect
+        x="12.5"
+        y="13.5"
+        width="29"
+        height="79"
+        rx="4.5"
+        fill="none"
+        stroke={
+          isOccupied ? 'rgba(210,255,234,0.32)' : 'rgba(56,200,224,0.28)'
+        }
+        strokeWidth="0.95"
       />
       {isOccupied && isVipOrHonor && (
         <rect
-          x="13.5"
-          y="14.5"
-          width="27"
-          height="77"
-          rx="4"
+          x="14"
+          y="15"
+          width="26"
+          height="76"
+          rx="3.8"
           fill="none"
-          stroke="#F1D68A"
-          strokeWidth="0.9"
+          stroke="#F4FF57"
+          strokeWidth="0.95"
           strokeDasharray="3 2"
         />
       )}
@@ -388,9 +458,12 @@ function RectVerticalCroquisTable({
         y={isOccupied ? '44' : '53'}
         dominantBaseline="central"
         textAnchor="middle"
-        fill={isOccupied ? '#FFFFFF' : '#111613'}
+        fill={isOccupied ? '#FFFFFF' : '#0B1611'}
+        stroke={isOccupied ? '#042619' : 'none'}
+        strokeWidth={isOccupied ? '2.2' : '0'}
+        paintOrder="stroke fill"
         fontSize={isOccupied ? '19' : '24'}
-        fontWeight="700"
+        fontWeight="800"
         fontFamily="IBM Plex Mono, monospace"
       >
         {code}
@@ -401,7 +474,10 @@ function RectVerticalCroquisTable({
           y="67"
           dominantBaseline="central"
           textAnchor="middle"
-          fill="#F5E09D"
+          fill="#F4FF57"
+          stroke="#042115"
+          strokeWidth="1.8"
+          paintOrder="stroke fill"
           fontSize="10.5"
           fontWeight="700"
           fontFamily="IBM Plex Mono, monospace"
@@ -427,7 +503,7 @@ function TesteraCroquisTable({
   return (
     <svg
       viewBox="0 0 76 260"
-      className="w-full h-full overflow-visible drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]"
+      className="w-full h-full overflow-visible drop-shadow-[0_6px_12px_rgba(0,0,0,0.8)]"
       aria-hidden="true"
     >
       {chairs.map((chair) => {
@@ -439,23 +515,31 @@ function TesteraCroquisTable({
             y={chair.y}
             width={chair.w}
             height={chair.h}
-            rx="2.5"
-            fill={filled ? '#F1D68A' : 'rgba(255,252,246,0.94)'}
-            stroke={filled ? '#8E6D24' : '#9E7D34'}
-            strokeWidth="1.2"
+            rx="2.6"
+            fill={filled ? '#F4FF57' : '#FFFFFF'}
+            stroke={filled ? '#4E5707' : '#2391A6'}
+            strokeWidth="1.25"
           />
         );
       })}
 
       <rect
         x="20"
+        y="10.5"
+        width="50"
+        height="244"
+        rx="7"
+        fill="rgba(4,12,8,0.85)"
+      />
+      <rect
+        x="20"
         y="8"
         width="50"
         height="244"
         rx="7"
-        fill={isOccupied ? '#0F6B4E' : 'rgba(255,252,246,0.94)'}
-        stroke={isOccupied ? '#F1D68A' : '#9E7D34'}
-        strokeWidth="2.6"
+        fill={isOccupied ? '#0B6345' : '#FFFFFF'}
+        stroke={isOccupied ? '#F4FF57' : '#38C8E0'}
+        strokeWidth="2.8"
       />
       <rect
         x="24"
@@ -464,8 +548,8 @@ function TesteraCroquisTable({
         height="236"
         rx="5"
         fill="none"
-        stroke="#F1D68A"
-        strokeWidth="0.9"
+        stroke={isOccupied ? '#4DFFA6' : '#38C8E0'}
+        strokeWidth="1"
         strokeDasharray="4 2.5"
       />
 
@@ -475,7 +559,10 @@ function TesteraCroquisTable({
         transform="rotate(-90 37 130)"
         dominantBaseline="central"
         textAnchor="middle"
-        fill={isOccupied ? '#FFFFFF' : '#111613'}
+        fill={isOccupied ? '#FFFFFF' : '#0B1611'}
+        stroke={isOccupied ? '#042619' : 'none'}
+        strokeWidth={isOccupied ? '2.2' : '0'}
+        paintOrder="stroke fill"
         fontSize="15.5"
         fontWeight="700"
         fontFamily="Cormorant Garamond, Georgia, serif"
@@ -488,7 +575,10 @@ function TesteraCroquisTable({
         transform="rotate(-90 54 130)"
         dominantBaseline="central"
         textAnchor="middle"
-        fill={isOccupied ? '#F5E09D' : '#5C635E'}
+        fill={isOccupied ? '#F4FF57' : '#3E574D'}
+        stroke={isOccupied ? '#042115' : 'none'}
+        strokeWidth={isOccupied ? '1.8' : '0'}
+        paintOrder="stroke fill"
         fontSize="11.5"
         fontWeight="700"
         fontFamily="IBM Plex Mono, monospace"
@@ -875,12 +965,12 @@ export function CroquisView({
         onMouseMove={handleMouseMove}
         onMouseUp={endDrag}
         onMouseLeave={endDrag}
-        className={`flex overflow-auto rounded-xl border border-[#D4B45E]/65 shadow-[0_20px_50px_-16px_rgba(0,0,0,0.85)] ${
+        className={`flex overflow-auto rounded-2xl border border-[#4DFFA6]/50 shadow-[0_24px_56px_-14px_rgba(0,0,0,0.94),0_0_32px_-12px_rgba(77,255,166,0.28)] ${
           currentZoom > 100 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : ''
         } ${
           isFullscreen
-            ? 'flex-1 min-h-0 w-full p-1 sm:p-2 bg-[#14110D]/32'
-            : 'max-h-[88vh] p-1.5 sm:p-3 bg-[#1B1712]/70'
+            ? 'flex-1 min-h-0 w-full p-1 sm:p-2 bg-[#080E0B]/35'
+            : 'max-h-[88vh] p-2 sm:p-3 bg-[#0C1410]/78'
         }`}
       >
         <div
@@ -985,7 +1075,7 @@ export function CroquisView({
                             : 'z-10 hover:scale-108'
                     } ${
                       isSpotlight
-                        ? 'ring-2 ring-[#F1D68A] ring-offset-2 ring-offset-[#0A0B0A] z-30 scale-112'
+                        ? 'ring-2 ring-[#F4FF57] ring-offset-2 ring-offset-[#080C0A] shadow-[0_0_20px_rgba(244,255,87,0.75)] z-30 scale-112'
                         : ''
                     }`}
                   >
@@ -1029,15 +1119,15 @@ export function CroquisView({
                       ? `${hoveredMarker.yPct + 7.5}%`
                       : `${hoveredMarker.yPct - 7.5}%`,
                 }}
-                className={`pointer-events-none absolute -translate-x-1/2 z-40 w-64 sm:w-72 bg-[#0A0B0A]/95 text-[#FBF9F5] border border-[#D4B45E]/85 rounded-xl px-3.5 py-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.75)] ${
+                className={`pointer-events-none absolute -translate-x-1/2 z-40 w-64 sm:w-72 gala-panel-relief text-[#F2FBF6] rounded-xl px-3.5 py-2.5 ${
                   hoveredMarker.yPct < 26 ? 'translate-y-0' : '-translate-y-full'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-[#F1D68A]">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums gala-text-phosphor-gold">
                   <span>
                     {hoveredMarker.label} · {hoveredMarker.toldoName}
                   </span>
-                  <span className="text-[#F3EFE6]/75">
+                  <span className="text-[#4BF4FF]">
                     {hoveredMarker.shape === 'round'
                       ? 'Redonda'
                       : hoveredMarker.shape === 'testera'
@@ -1059,27 +1149,27 @@ export function CroquisView({
                               <span className="font-semibold text-white truncate">
                                 {b.guestName}
                               </span>
-                              <span className="font-mono tabular-nums text-[#8EE0C2] shrink-0">
+                              <span className="font-mono tabular-nums font-bold gala-text-phosphor-green shrink-0">
                                 {b.guestsCount} s.
                               </span>
                             </div>
                           ))}
                         {getTableBookings(hoveredAssignment).length > 6 && (
-                          <div className="text-[10px] text-[#F1D68A]">
+                          <div className="text-[10px] gala-text-phosphor-gold">
                             +{getTableBookings(hoveredAssignment).length - 6}{' '}
                             invitados más (clic para ver todo)
                           </div>
                         )}
                       </div>
                     ) : (
-                      <p className="mt-1 text-xs font-semibold text-white truncate">
+                      <p className="mt-1 text-xs font-bold text-white truncate">
                         {hoveredAssignment.guestName}
                       </p>
                     )}
-                    <p className="mt-1.5 text-[11px] font-mono tabular-nums text-[#8EE0C2]">
+                    <p className="mt-1.5 text-[11px] font-mono tabular-nums font-bold gala-text-phosphor-green">
                       {hoveredAssignment.guestsCount}/{hoveredMarker.capacity}{' '}
                       sillas ocup. ·{' '}
-                      <span className="text-[#F1D68A]">
+                      <span className="gala-text-phosphor-gold">
                         {formatRemainingSeats(
                           getRemainingSeats(
                             hoveredAssignment.guestsCount,
@@ -1090,7 +1180,7 @@ export function CroquisView({
                     </p>
                   </>
                 ) : (
-                  <p className="mt-1 text-xs text-[#F3EFE6]/85">
+                  <p className="mt-1 text-xs text-[#D4E8DD]">
                     Disponible ({hoveredMarker.capacity} sillas libres) · Haz
                     clic para reservar
                   </p>
@@ -1107,43 +1197,43 @@ export function CroquisView({
     <>
       <div className="print:hidden">
         <div className={expanded ? 'hidden' : ''}>
-          <section className="bg-[#FBF9F5]/92 backdrop-blur-md border border-[#D4B45E]/65 rounded-xl px-5 py-5 sm:px-7 sm:py-6 shadow-[0_18px_42px_-14px_rgba(0,0,0,0.82)]">
+          <section className="gala-panel-relief rounded-2xl px-5 py-5 sm:px-7 sm:py-6">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421] tracking-tight">
+              <h1 className="font-display text-3xl sm:text-4xl font-bold gala-text-relief tracking-tight">
                 Croquis General del Salón Dorado
               </h1>
-              <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[#5C635E]">
-                <span className="font-mono tabular-nums font-semibold text-[#0F6B4E]">
+              <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[#CBE2D6]">
+                <span className="font-mono tabular-nums font-bold gala-text-phosphor-green">
                   {totals.occupiedTables} / {totals.totalTables}
                 </span>
                 <span>mesas ocupadas</span>
-                <span aria-hidden="true" className="text-[#C9A959]">
+                <span aria-hidden="true" className="text-[#4BF4FF]">
                   ·
                 </span>
-                <span className="font-mono tabular-nums font-medium text-[#1F2421]">
+                <span className="font-mono tabular-nums font-bold gala-text-phosphor-cyan">
                   {totals.assignedGuests.toLocaleString('es-ES')} /{' '}
                   {totals.totalCapacity.toLocaleString('es-ES')}
                 </span>
                 <span>sillas ocupadas</span>
-                <span aria-hidden="true" className="text-[#C9A959]">
+                <span aria-hidden="true" className="text-[#4BF4FF]">
                   ·
                 </span>
-                <span className="font-mono tabular-nums font-medium text-[#B59449]">
+                <span className="font-mono tabular-nums font-bold gala-text-phosphor-gold">
                   {totals.spareSeatsInReserved.toLocaleString('es-ES')}
                 </span>
                 <span>sobrantes</span>
-                <span aria-hidden="true" className="text-[#C9A959]">
+                <span aria-hidden="true" className="text-[#4BF4FF]">
                   ·
                 </span>
-                <span>Testera A, Mesa B y Mesas 1 a 21</span>
+                <span className="text-[#E6F4EC] font-medium">Testera A, Mesa B y Mesas 1 a 21</span>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 no-print">
               <div className="relative flex-1 sm:w-64">
                 <Search
-                  className="w-4 h-4 text-[#5C635E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[#4DFFA6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -1152,14 +1242,14 @@ export function CroquisView({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Ubicar grado, invitado o mesa..."
                   aria-label="Ubicar grado, invitado o mesa en el croquis"
-                  className="w-full pl-9 pr-8 py-2 text-sm bg-white border border-[#E4DCCE] rounded-lg text-[#1F2421] placeholder:text-[#5C635E]/70 focus:outline-none focus:ring-2 focus:ring-[#0F6B4E]/25 focus:border-[#0F6B4E]"
+                  className="gala-input-relief w-full pl-9 pr-8 py-2 text-sm rounded-xl"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Limpiar búsqueda"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#5C635E] hover:text-[#1F2421]"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#B4CBC0] hover:text-[#4BF4FF]"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -1174,9 +1264,9 @@ export function CroquisView({
                     setFocusedZoneId(first.toldoId);
                     focusPoint(first.xPct, first.yPct, 185);
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE] border border-[#C9A959]/70 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className="gala-btn-3d inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-[#4BF4FF] bg-[#132224] hover:bg-[#192F32] border border-[#4BF4FF]/60 rounded-xl whitespace-nowrap shrink-0"
                 >
-                  <Crosshair className="w-3.5 h-3.5 text-[#0F6B4E]" aria-hidden="true" />
+                  <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Centrar ({matchingSearchMarkers.length})</span>
                 </button>
               )}
@@ -1195,9 +1285,9 @@ export function CroquisView({
                     capacity: getTableCapacity(testera.tableId, tableCapacities),
                   });
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1F2421] bg-[#F3EFE6] hover:bg-[#E4DCCE] border border-[#C9A959]/80 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="gala-btn-gold-3d inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl whitespace-nowrap shrink-0"
               >
-                <ListOrdered className="w-3.5 h-3.5 text-[#0F6B4E]" aria-hidden="true" />
+                <ListOrdered className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Recorrer desde Testera</span>
               </button>
 
@@ -1205,9 +1295,9 @@ export function CroquisView({
                 <button
                   type="button"
                   onClick={onPrint}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1F2421] bg-white hover:bg-[#F3EFE6] border border-[#C9A959]/80 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className="gala-btn-3d inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#F2FBF6] bg-[#18241E] hover:bg-[#21322A] border border-[#4DFFA6]/35 rounded-xl whitespace-nowrap shrink-0"
                 >
-                  <Printer className="w-3.5 h-3.5 text-[#0F6B4E]" aria-hidden="true" />
+                  <Printer className="w-3.5 h-3.5 text-[#4BF4FF]" aria-hidden="true" />
                   <span>Imprimir</span>
                 </button>
               )}
@@ -1215,20 +1305,20 @@ export function CroquisView({
               <button
                 type="button"
                 onClick={openFullscreen}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#0F6B4E] hover:bg-[#0B533C] border border-[#D4B45E]/80 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="gala-btn-phosphor inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap shrink-0"
               >
-                <Maximize2 className="w-3.5 h-3.5 text-[#F1D68A]" aria-hidden="true" />
+                <Maximize2 className="w-3.5 h-3.5 text-[#F4FF57]" aria-hidden="true" />
                 <span>Pantalla completa</span>
               </button>
             </div>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-[#E4DCCE]/70 flex flex-wrap items-center justify-between gap-3 text-xs no-print">
+          <div className="mt-4 pt-4 border-t border-[#4DFFA6]/20 flex flex-wrap items-center justify-between gap-3 text-xs no-print">
             <div className="flex flex-wrap items-center gap-2.5">
               <div
                 role="group"
                 aria-label="Filtrar mesas en el croquis"
-                className="inline-flex p-1 bg-[#F3EFE6] border border-[#E4DCCE] rounded-lg overflow-x-auto no-scrollbar max-w-full"
+                className="gala-well-inset inline-flex p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full"
               >
                 {(
                   [
@@ -1244,10 +1334,10 @@ export function CroquisView({
                     key={opt.id}
                     type="button"
                     onClick={() => setFilter(opt.id)}
-                    className={`px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap shrink-0 ${
                       filter === opt.id
-                        ? 'bg-white text-[#1F2421] shadow-xs'
-                        : 'text-[#5C635E] hover:text-[#1F2421]'
+                        ? 'bg-gradient-to-b from-[#178B62] to-[#0D5B40] text-[#F4FF57] border border-[#4DFFA6]/75 shadow-[0_0_12px_-3px_rgba(77,255,166,0.55)]'
+                        : 'text-[#B4CBC0] hover:text-white'
                     }`}
                   >
                     {opt.label}
@@ -1259,7 +1349,7 @@ export function CroquisView({
                 <div
                   role="group"
                   aria-label="Filtrar por forma de mesa"
-                  className="inline-flex p-1 bg-[#F3EFE6] border border-[#E4DCCE] rounded-lg"
+                  className="gala-well-inset inline-flex p-1 rounded-xl"
                 >
                   {(
                     [
@@ -1272,10 +1362,10 @@ export function CroquisView({
                       key={opt.id}
                       type="button"
                       onClick={() => setShapeFilter(opt.id)}
-                      className={`px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                      className={`px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap shrink-0 ${
                         shapeFilter === opt.id
-                          ? 'bg-white text-[#1F2421] shadow-xs'
-                          : 'text-[#5C635E] hover:text-[#1F2421]'
+                          ? 'bg-[#172821] text-[#4BF4FF] border border-[#4BF4FF]/60 shadow-[0_0_10px_-3px_rgba(75,244,255,0.45)]'
+                          : 'text-[#B4CBC0] hover:text-white'
                       }`}
                     >
                       {opt.label}
@@ -1285,13 +1375,13 @@ export function CroquisView({
               )}
             </div>
 
-            <div className="inline-flex items-center gap-1.5 p-1 bg-[#F3EFE6] border border-[#E4DCCE] rounded-lg">
+            <div className="gala-well-inset inline-flex items-center gap-1.5 p-1 rounded-xl">
               <button
                 type="button"
                 onClick={zoomOut}
                 disabled={zoom <= MIN_ZOOM}
                 aria-label="Alejar croquis"
-                className="p-1.5 text-[#1F2421] hover:bg-white disabled:opacity-35 rounded-md transition-colors"
+                className="p-1.5 text-[#F2FBF6] hover:bg-[#192821] hover:text-[#4BF4FF] disabled:opacity-30 rounded-lg transition-colors"
               >
                 <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -1303,9 +1393,9 @@ export function CroquisView({
                 value={zoom}
                 onChange={(e) => setZoom(Number(e.target.value))}
                 aria-label="Nivel de zoom del croquis"
-                className="w-20 sm:w-24 accent-[#0F6B4E] cursor-pointer"
+                className="w-20 sm:w-24 accent-[#4DFFA6] cursor-pointer"
               />
-              <span className="font-mono tabular-nums text-xs font-semibold text-[#1F2421] min-w-[40px] text-center">
+              <span className="font-mono tabular-nums text-xs font-bold gala-text-phosphor-cyan min-w-[40px] text-center">
                 {zoom}%
               </span>
               <button
@@ -1313,7 +1403,7 @@ export function CroquisView({
                 onClick={zoomIn}
                 disabled={zoom >= MAX_ZOOM}
                 aria-label="Acercar croquis"
-                className="p-1.5 text-[#1F2421] hover:bg-white disabled:opacity-35 rounded-md transition-colors"
+                className="p-1.5 text-[#F2FBF6] hover:bg-[#192821] hover:text-[#4BF4FF] disabled:opacity-30 rounded-lg transition-colors"
               >
                 <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -1322,7 +1412,7 @@ export function CroquisView({
                   type="button"
                   onClick={resetView}
                   aria-label="Restablecer vista al 100%"
-                  className="p-1.5 text-[#5C635E] hover:text-[#1F2421] hover:bg-white rounded-md transition-colors"
+                  className="p-1.5 text-[#B4CBC0] hover:text-[#F4FF57] hover:bg-[#192821] rounded-lg transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -1330,9 +1420,9 @@ export function CroquisView({
             </div>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-[#E4DCCE]/60 flex flex-wrap items-center justify-between gap-3 text-xs no-print">
+          <div className="mt-3 pt-3 border-t border-[#4DFFA6]/20 flex flex-wrap items-center justify-between gap-3 text-xs no-print">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-              <span className="text-[#5C635E] mr-1 shrink-0">Enfocar zona:</span>
+              <span className="text-[#B4CBC0] font-semibold mr-1 shrink-0">Enfocar zona:</span>
               {SALON_FOCUS_ZONES.map((zone) => {
                 const isFocused = focusedZoneId === zone.id;
                 return (
@@ -1340,10 +1430,10 @@ export function CroquisView({
                     key={zone.id}
                     type="button"
                     onClick={() => handleFocusZone(zone.id)}
-                    className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap shrink-0 border ${
+                    className={`gala-btn-3d px-2.5 py-1 rounded-lg font-bold whitespace-nowrap shrink-0 border ${
                       isFocused
-                        ? 'bg-[#0F6B4E] text-white border-[#0B533C]'
-                        : 'bg-white text-[#1F2421] border-[#E4DCCE] hover:border-[#B59449]'
+                        ? 'bg-gradient-to-b from-[#179065] to-[#0D5F43] text-[#F4FF57] border-[#4DFFA6] shadow-[0_0_12px_-3px_rgba(77,255,166,0.55)]'
+                        : 'bg-[#141E19] text-[#D8ECE1] border-[#4DFFA6]/25 hover:border-[#4BF4FF]/60 hover:text-white'
                     }`}
                   >
                     {zone.label}
@@ -1352,25 +1442,25 @@ export function CroquisView({
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3.5 text-[#5C635E]">
+            <div className="flex flex-wrap items-center gap-3.5 text-[#CBE2D6]">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span
                   aria-hidden="true"
-                  className="w-3 h-3 rounded-full bg-[#0F6B4E] border border-[#D4B45E]"
+                  className="w-3 h-3 rounded-full bg-[#0B6345] border-2 border-[#4DFFA6] shadow-[0_0_8px_rgba(77,255,166,0.65)]"
                 />
                 Redonda ocup.
               </span>
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span
                   aria-hidden="true"
-                  className="w-4 h-2.5 rounded-[3px] bg-[#0F6B4E] border border-[#D4B45E]"
+                  className="w-4 h-2.5 rounded-[3px] bg-[#0B6345] border-2 border-[#4DFFA6] shadow-[0_0_8px_rgba(77,255,166,0.65)]"
                 />
                 Rectangular ocup.
               </span>
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span
                   aria-hidden="true"
-                  className="w-3 h-3 rounded-full bg-white border border-[#B59449]"
+                  className="w-3 h-3 rounded-full bg-white border-2 border-[#38C8E0]"
                 />
                 Libre
               </span>
@@ -1378,30 +1468,30 @@ export function CroquisView({
           </div>
         </section>
 
-        <div className="mt-4 bg-[#0A0B0A]/85 backdrop-blur-sm border border-[#D4B45E]/55 rounded-xl px-4 py-2.5 text-xs text-[#F3EFE6] flex flex-wrap items-center justify-between gap-2 min-h-[42px] no-print">
+        <div className="mt-4 gala-panel-relief rounded-xl px-4 py-2.5 text-xs text-[#F2FBF6] flex flex-wrap items-center justify-between gap-2 min-h-[44px] no-print">
           {hoveredMarker ? (
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span className="font-mono tabular-nums font-semibold text-[#F1D68A]">
+              <span className="font-mono tabular-nums font-bold gala-text-phosphor-gold">
                 {hoveredMarker.label} · {hoveredMarker.toldoName}
               </span>
-              <span aria-hidden="true" className="text-[#C9A959]">
+              <span aria-hidden="true" className="text-[#4BF4FF]">
                 ·
               </span>
               {hoveredAssignment ? (
                 <>
-                  <span className="font-semibold text-white truncate max-w-[46vw]">
+                  <span className="font-bold text-white truncate max-w-[46vw]">
                     {formatSharedOccupantsSummary(hoveredAssignment)}
                   </span>
-                  <span aria-hidden="true" className="text-[#C9A959]">
+                  <span aria-hidden="true" className="text-[#4BF4FF]">
                     ·
                   </span>
-                  <span className="font-mono tabular-nums text-[#8EE0C2]">
+                  <span className="font-mono tabular-nums font-bold gala-text-phosphor-green">
                     {hoveredAssignment.guestsCount}/{hoveredMarker.capacity} sillas
                   </span>
-                  <span aria-hidden="true" className="text-[#C9A959]">
+                  <span aria-hidden="true" className="text-[#4BF4FF]">
                     ·
                   </span>
-                  <span className="font-mono tabular-nums text-[#F1D68A]">
+                  <span className="font-mono tabular-nums font-bold gala-text-phosphor-gold">
                     {formatRemainingSeats(
                       getRemainingSeats(
                         hoveredAssignment.guestsCount,
@@ -1411,21 +1501,21 @@ export function CroquisView({
                   </span>
                 </>
               ) : (
-                <span className="text-[#F3EFE6]/85">
+                <span className="text-[#D4E8DD]">
                   Disponible ({hoveredMarker.capacity} sillas) · Haz clic para
                   reservar
                 </span>
               )}
             </div>
           ) : (
-            <span className="text-[#F3EFE6]/80">
+            <span className="text-[#D4E8DD]">
               Haz clic en cualquier mesa (Testera A, Mesa B o Mesas 1 a 21) para
               ver su nómina de invitados, editar o agregar reservas.
             </span>
           )}
 
           {zoom > 100 && (
-            <span className="inline-flex items-center gap-1.5 text-[#F1D68A] whitespace-nowrap shrink-0">
+            <span className="inline-flex items-center gap-1.5 font-semibold gala-text-phosphor-cyan whitespace-nowrap shrink-0">
               <Hand className="w-3.5 h-3.5" aria-hidden="true" />
               Arrastra para desplazar
             </span>
@@ -1439,28 +1529,28 @@ export function CroquisView({
 
         {expanded && (
           <div
-            className="fixed inset-0 z-50 bg-[#0A0907]/38 backdrop-blur-[2px] p-2 sm:p-3 flex flex-col gap-2 no-print"
+            className="fixed inset-0 z-50 bg-[#050807]/38 backdrop-blur-[2px] p-2 sm:p-3 flex flex-col gap-2 no-print"
             role="dialog"
             aria-modal="true"
             aria-label="Croquis del Salón Dorado en pantalla completa"
           >
-            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-[#14110D]/82 backdrop-blur-sm border border-[#D4B45E]/55 rounded-xl px-3.5 py-2 text-xs text-[#F3EFE6]">
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 gala-panel-relief rounded-xl px-3.5 py-2 text-xs text-[#F2FBF6]">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-                <span className="font-display text-base sm:text-lg font-bold text-[#FBF9F5] whitespace-nowrap">
+                <span className="font-display text-base sm:text-lg font-bold gala-text-relief whitespace-nowrap">
                   Croquis Completo del Salón Dorado
                 </span>
-                <span aria-hidden="true" className="text-[#C9A959]">
+                <span aria-hidden="true" className="text-[#4BF4FF]">
                   ·
                 </span>
-                <span className="font-mono tabular-nums text-[#8EE0C2] font-semibold whitespace-nowrap">
+                <span className="font-mono tabular-nums gala-text-phosphor-green font-bold whitespace-nowrap">
                   {totals.occupiedTables}/{totals.totalTables} ocupadas
                 </span>
                 {hoveredMarker && (
                   <>
-                    <span aria-hidden="true" className="text-[#C9A959]">
+                    <span aria-hidden="true" className="text-[#4BF4FF]">
                       ·
                     </span>
-                    <span className="font-mono tabular-nums text-[#F1D68A] truncate max-w-[46vw]">
+                    <span className="font-mono tabular-nums font-bold gala-text-phosphor-gold truncate max-w-[46vw]">
                       {hoveredMarker.label}:{' '}
                       {hoveredAssignment
                         ? `${formatSharedOccupantsSummary(hoveredAssignment)} (${hoveredAssignment.guestsCount}/${hoveredMarker.capacity})`
@@ -1475,24 +1565,24 @@ export function CroquisView({
                   <button
                     type="button"
                     onClick={resetView}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-[#F1D68A] bg-white/10 hover:bg-white/15 border border-[#C9A959]/45 rounded-lg transition-colors whitespace-nowrap"
+                    className="gala-btn-gold-3d inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Ver todo</span>
                   </button>
                 )}
 
-                <div className="inline-flex items-center gap-1 p-0.5 bg-white/10 border border-[#C9A959]/40 rounded-lg">
+                <div className="gala-well-inset inline-flex items-center gap-1 p-0.5 rounded-lg">
                   <button
                     type="button"
                     onClick={zoomOut}
                     disabled={fullscreenZoom <= MIN_ZOOM}
                     aria-label="Alejar"
-                    className="p-1.5 text-white hover:bg-white/15 disabled:opacity-35 rounded"
+                    className="p-1.5 text-white hover:bg-[#192821] hover:text-[#4BF4FF] disabled:opacity-30 rounded"
                   >
                     <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
-                  <span className="px-2 font-mono tabular-nums text-xs font-semibold text-[#F1D68A] min-w-[44px] text-center">
+                  <span className="px-2 font-mono tabular-nums text-xs font-bold gala-text-phosphor-cyan min-w-[44px] text-center">
                     {fullscreenZoom}%
                   </span>
                   <button
@@ -1500,7 +1590,7 @@ export function CroquisView({
                     onClick={zoomIn}
                     disabled={fullscreenZoom >= MAX_ZOOM}
                     aria-label="Acercar"
-                    className="p-1.5 text-white hover:bg-white/15 disabled:opacity-35 rounded"
+                    className="p-1.5 text-white hover:bg-[#192821] hover:text-[#4BF4FF] disabled:opacity-30 rounded"
                   >
                     <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -1509,9 +1599,9 @@ export function CroquisView({
                 <button
                   type="button"
                   onClick={closeFullscreen}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#FBF9F5] bg-[#0F6B4E] hover:bg-[#0B533C] border border-[#D4B45E]/80 rounded-lg transition-colors whitespace-nowrap"
+                  className="gala-btn-phosphor inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap"
                 >
-                  <Minimize2 className="w-3.5 h-3.5 text-[#F1D68A]" aria-hidden="true" />
+                  <Minimize2 className="w-3.5 h-3.5 text-[#F4FF57]" aria-hidden="true" />
                   <span>Cerrar pantalla completa</span>
                 </button>
               </div>
